@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff8f8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-TS7W2E9aHgQPF2qsmzxdTytvsYWK4RUCj/1/f4TvBxQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Kukv092dghd4mn76+DMk1qhHCVGkvH740lE95BXtI30='; base-uri 'none'; form-action 'none'">
 <title>My Life Planner · 我的手账</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ac526d'/%3E%3Cpath d='M20 31V14Q13 9 6 12V28Q13 25 20 31Q27 25 34 28V12Q27 9 20 14' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -506,7 +506,7 @@ async function logout(){
 }
 
 
-const kinds={preferences:'入口设置',area:'生活方向',vision:'理想',goal:'月目标',project:'项目',task:'任务',event:'日程',habit:'打卡规则',action:'打卡记录',note:'灵感便签',money:'账目',log:'记录',board:'记录板块',journal:'每日记录',week:'周复盘',month:'月复盘'};
+const kinds={preferences:'入口设置',area:'生活方向',vision:'理想',goal:'月目标',project:'项目',task:'任务',event:'日程',habit:'打卡规则',action:'打卡记录',note:'灵感便签',money:'账目',log:'记录',board:'记录分类',journal:'每日记录',week:'周复盘',month:'月复盘'};
 const taskTypes=['必须完成','项目推进','生活维护','其他'],states=['进行中','已暂停','已完成','已取消','已归档'],goalStates=['未开始','进行中','部分实现','已实现','暂缓'],types=['固定日程','重要事项','DDL','项目节点','计划','实际'];
 
 Object.assign(icons,{film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4',tv:'M3 6h18v13H3zM8 3l4 3 4-3M8 22h8M10 10l5 2.5-5 2.5Z',guide:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17h.01',tune:'M4 7h5m4 0h7M4 17h9m4 0h3M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',chain:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'});
@@ -525,7 +525,7 @@ const bookTips={
  week:['回看一周','先看项目以外的生活，点日期查当天记录，整理便签。写下感受和下周调整，文字会自动保存。','daily','note','month'],
  month:['从这个月走到下个月','点目标更新实现情况，再看理想和各方向积累。写下自己的感受后，可直接打开下月目标和月计划。','vision','goal','calendar'],
  money:['随手记一笔','填写金额、分类和日期。点击账目可修改，切换月度或年度看支出分类。','daily','month'],
- log:['为喜欢的事留一页','剧集和电影直接去影视收藏。也可以写下观后感，或者新建阅读、运动等自己喜欢的记录板块。','daily','area','week']
+ log:['为喜欢的事留一页','写下内容就能保存。想整理时，再选一个分类或新建分类，也可以关联生活方向。','daily','area','week']
 };
 const shortcut=(act,label,k='',cls='path')=>b(act,(k?ic(k,15):'')+e(label),cls);
 const jump=(k,label)=>shortcut('nav:'+k,label||pages[k][1],pages[k][2]);
@@ -539,7 +539,7 @@ function linksFor(x,showDay=false){
  return paths([showDay&&onDate(dataDate(x)),ref(get(area(x))),ref(get(x.project)),ref(get(x.habit)),ref(get(x.vision)),x.kind==='goal'&&linkedProjects(x).map(p=>ref(p)).join(''),x.kind==='goal'&&shortcut('dated:month:'+dataDate(x),'当月复盘','moon'),ref(get(x.source),'原始便签'),ref(get(x.forTask),'相关待办'),ref(get(x.planned),'原计划')])
 }
 function linkedList(a,msg='还没有记录'){
- return a.map(x=>`<div class="item">${row(block(routeFor(x),x.title,join(brief(x),x.type)),edit(x.id))}${notes(x.detail)}${notes(x.result)}${linksFor(x,['event','log'].includes(x.kind))}${x.kind==='vision'?paths(all('goal').filter(g=>g.vision===x.id).map(g=>ref(g,g.date+' · '+g.title))):''}</div>`).join('')||empty(msg)
+ return a.map(x=>`<div class="item">${row(block(routeFor(x),x.title||(x.kind==='log'?x.detail:''),join(brief(x),x.type)),edit(x.id))}${x.kind==='log'&&!x.title?'':notes(x.detail)}${notes(x.result)}${linksFor(x,['event','log'].includes(x.kind))}${x.kind==='vision'?paths(all('goal').filter(g=>g.vision===x.id).map(g=>ref(g,g.date+' · '+g.title))):''}</div>`).join('')||empty(msg)
 }
 function topicPage(x){
  const isGoal=x.kind==='goal';
@@ -631,8 +631,11 @@ function watchBlock(compact=false){
  return card('观剧观影',`<div class="cinema">${showLink(false,'ticket')}${showLink(true,'ticket')}</div>`+paths([!compact&&ref(x),shortcut('screenlog','记一次观看','pen'),compact&&shortcut('cinema','观影记录','book'),shortcut('customize','设置入口','tune')])+(compact?'':small('收藏与播放进度在 My Watchlist 更新。这里记录观看日期、时长和感受，周月复盘会按日期统计。')+watchStats(range(day,'month'))+small(ym(day)+' · 手账中的观看记录')),small('My Watchlist'),'film')
 }
 function logPage(){
- const cinema=filter==='@screen',a=all('log').filter(x=>(cinema?x.media:!filter||x.board===filter)&&matches(x)).sort(byDate);
- return watchBlock()+strip([['','全部板块'],['@screen','观剧观影'],...all('board').map(x=>[x.id,x.title])])+card(cinema?'观剧观影':title(filter)||'所有记录',(get(filter)?notes(get(filter).detail):'')+findBar('搜索标题、内容或日期')+linkedList(a),(filter&&!cinema?edit(filter):'')+b('new:board',ic('plus')+'新建板块','textBtn'))
+ const logs=all('log'),uncategorized=x=>!x.media&&!x.board;
+ if(filter&&!['@screen','@none'].includes(filter)&&!get(filter))filter='';
+ const cinema=filter==='@screen',loose=filter==='@none';
+ const a=logs.filter(x=>(cinema?x.media:loose?uncategorized(x):!filter||x.board===filter)&&matches(x)).sort(byDate);
+ return watchBlock()+strip([['','全部分类'],['@screen','观剧观影'],...all('board').map(x=>[x.id,x.title]),...(loose||logs.some(uncategorized)?[['@none','未分类']]:[])])+card(cinema?'观剧观影':loose?'未分类':title(filter)||'所有记录',(get(filter)?notes(get(filter).detail):'')+findBar('搜索标题、内容或日期')+linkedList(a),(get(filter)?edit(filter):'')+b('new:board',ic('plus')+'新建分类','textBtn'))
 }
 function viewReview(r){
  const a=between(viewing(),r);
@@ -725,8 +728,12 @@ function fields(x){
   case 'action':return pick('habit','打卡项目',listOpts(all('habit').filter(h=>(h.enabled==='启用'||h.id===x.habit)&&(!(x.forTask||x.planned)||h.project===x.project)),'项目自由推进'))+p()+date()+input('title','行动内容','text','maxlength="500"')+pair(num('amount','完成数量',0,'any',true),minutes())+'<small class="actionHint"></small>'+pair(input('from','开始时间（选填）','time'),input('to','结束时间（选填）','time'))+small('填写起止时间后，自动计算投入分钟并显示在实际日程中。')+pick('valid','是否符合文字标准',['符合','仅记录'])+desc('detail','成果与备注');
   case 'note':return `<div class="swatches">${palette.map((c,i)=>`<label style="background:${c}"><input aria-label="便签颜色 ${i+1}" type="radio" name="color" value="${i}" ${+x.color===i?'checked':''}>${ic('tick',18)}</label>`).join('')}</div>`+input('title','想法','long','placeholder="趁还记得，写下来…" ',true)+input('detail','来源或触发（选填）')+(x.state==='park'||x.state==='archive'?input('category','分类','text','list="categories"')+categoryList('note'):'')+(get(x.id)?small('最初记录于 '+x.date):date('灵感日期'));
   case 'money':return pair(pick('type','类型',['支出','收入']),num('amount','金额（元）',0.01,0.01,true))+pair(date(),input('category','分类','text','list="categories"',true))+categoryList('money')+desc();
-  case 'board':return t('板块名称')+desc('detail','板块说明');
-  case 'log':if(x.media)return t('片名或剧名')+pair(date('观看日期'),pick('media','类型',['剧集','电影']))+pair(num('number','观看集数或部数',1,1,true),num('minutes','总分钟数（选填）'))+desc('detail','感受或集数范围（选填）')+a()+small('这条记录会计入周月复盘。若在实际日程里记过同一时段，可将分钟数留空。');return pair(pick('board','记录板块',listOpts(all('board'),'未分类')),date())+t('标题')+desc('detail','内容')+a();
+  case 'board':return t('分类名称')+desc('detail','分类说明（选填）');
+  case 'log':if(x.media)return t('片名或剧名')+pair(date('观看日期'),pick('media','类型',['剧集','电影']))+pair(num('number','观看集数或部数',1,1,true),num('minutes','总分钟数（选填）'))+desc('detail','感受或集数范围（选填）')+a()+small('这条记录会计入周月复盘。若在实际日程里记过同一时段，可将分钟数留空。');
+   return input('detail','内容','long','placeholder="写下想记住的事…" '+(get(x.id)?'':'autofocus'))+
+    pair(input('title','标题（选填）','text','maxlength="300"'),date())+
+    pair(pick('board','记录分类（选填）',[...listOpts(all('board'),'未分类'),['@new','＋ 新建分类']]),pick('area','关联生活方向（选填）',listOpts(dirs(),'不关联')))+
+    input('newBoard','新分类名称','text','placeholder="例如：阅读、运动" maxlength="300"',true);
  }
 }
 const categoryList=k=>`<datalist id="categories">${options(uniq(all(k).map(x=>x.category)))}</datalist>`;
@@ -744,6 +751,7 @@ function updateFields(){
  let el=k=>f.elements.namedItem(k), hide=(k,h)=>{if(el(k)){el(k).closest('label').hidden=!!h;el(k).disabled=!!h}};
  let x=formState.x,p=get(el('project')?.value),h=get(el('habit')?.value);
  if($('#stages'))$('#stages').innerHTML=options((el('stages')?.value||p?.stages||'').split('\n').filter(Boolean));
+ if(x.kind==='log'&&!x.media)hide('newBoard',el('board').value!=='@new');
  if(x.kind==='habit'){
   let is=el('scope').value==='项目打卡';hide('project',!is);hide('area',is);el(is?'project':'area').required=true;
  }else if(x.kind==='action'){
@@ -788,6 +796,7 @@ function normalize(x){
   if(!x.habit&&!x.title)throw Error('请写下这次推进的内容');
   if(x.from)x.minutes=duration(x);if(x.unit==='分钟'){if(+x.minutes)x.amount=+x.minutes;else x.minutes=+x.amount}
  }
+ if(x.kind==='log'&&!x.media&&!x.title&&!x.detail)throw Error('写点内容或填个标题就能保存');
  if(x.kind==='money')x.amount=Number(x.amount).toFixed(2);
  return x
 }
@@ -795,6 +804,19 @@ async function submitForm(f){
  let {x,source}=formState,data=Object.fromEntries(new FormData(f));
  for(let key in data){data[key]=data[key].trim();if(!data[key]&&f.elements.namedItem(key)?.required)throw Error('请填写必填项')}
  let item=normalize({...x,...data}),edits=[item];
+ if(item.kind==='log'&&!item.media){
+  if(item.board==='@new'){
+   const name=(item.newBoard||'').trim();
+   if(!name)throw Error('请填写新分类名称');
+   let category=all('board').find(c=>c.title===name);
+   if(!category){
+    category={id:uuid(),kind:'board',date:day,title:name,created:Date.now()};
+    edits.push(category);
+   }
+   item.board=category.id;
+  }
+  delete item.newBoard;
+ }
  if(item.kind==='goal')item.projectIds=uniq(new FormData(f).getAll('linked')).join(',');
  const paired=get(x.forTask);
  if(!get(item.id)&&paired&&!paired.done)edits.push({...paired,done:true,completed:item.date,completedVia:item.id});
@@ -877,7 +899,7 @@ function projectCard(){
 const daily=diary;
 const histKey=x=>x.kind==='action'?(x.project?'项目打卡':'生活打卡'):x.kind==='event'?'实际日程':'完成任务';
 const historyList=trailOf;
-const brief=(x)=>join(x.date,x.kind==='vision'?x.scale:'',x.media,x.media?x.number+(x.media==='电影'?' 部':' 集'):'',x.media&&duration(x)?time(duration(x)):'',x.status,x.category,x.stage,x.origin?'灵感于 '+x.origin:'');
+const brief=(x)=>join(x.date,title(x.board),x.kind==='vision'?x.scale:'',x.media,x.media?x.number+(x.media==='电影'?' 部':' 集'):'',x.media&&duration(x)?time(duration(x)):'',x.status,x.category,x.stage,x.origin?'灵感于 '+x.origin:'');
 const listing=linkedList;
 const summaryStats=a=>meter([['完成任务',a.filter(x=>x.kind==='task').length],['有效打卡',a.filter(x=>x.kind==='action'&&passes(x)).length],['累计投入',time(worked(a))]]);
 function areaPage(){
@@ -914,7 +936,7 @@ function notePage(){
  let cats=uniq(a.map(x=>x.category));
  return strip(park?[['','已停放'],['archive','已归档']]:[['','所有便签'],['inbox','待整理'],['converted','已转化']])+findBar('搜索想法、日期或来源',park?`<select name="sub" aria-label="分类">${options([['','全部分类'],...cats],sub)}</select>`:'')+(grid(a.filter(x=>(!filter&&!park||x.state===(filter||'park'))&&(!sub||x.category===sub)&&matches(x)).sort(byDate).map(x=>sticky(x)).join(''),'stickers')||card('灵感',empty('这里还没有便签')))
 }
-const matches=x=>[x.title,x.detail,x.date,x.category,title(x.project)].join(' ').toLowerCase().includes(query.toLowerCase());
+const matches=x=>[x.title,x.detail,x.date,x.category,title(x.project),title(x.board)].join(' ').toLowerCase().includes(query.toLowerCase());
 
 
 function calendarHeat(a,s=day){
@@ -1000,7 +1022,7 @@ function choose(kind,extra){
  if(page==='area'&&focus)def.area=focus;
  if(page==='project'&&focus&&['task','event','habit','action'].includes(kind))def.project=focus;
  if(kind==='log'&&page==='log'&&filter==='@screen')return form('log',null,{media:'剧集',number:1,area:leisureId()});
- if(kind==='log'&&page==='log')def.board=filter;
+ if(kind==='log'&&page==='log'&&get(filter)?.kind==='board')def.board=filter;
  if(kind==='goal'&&page==='vision'&&focus){def.vision=focus;def.area=get(focus).area||''}
  if(kind==='task')def.type=def.project?'项目推进':'其他';
  if(kind==='habit'){def.scope=extra==='project'||def.project||(!extra&&filter==='项目打卡')?'项目打卡':'非项目打卡';if(def.project){def.title=title(focus);def.standard=get(focus).rule}}
@@ -1100,7 +1122,7 @@ async function act(action){
  case 'collect':form('note',{...x,state:'park'});return;
  case 'park':await save([{...x,state:s}]);return;
  case 'convert':form(s,null,{title:x.title.slice(0,300),detail:join(x.title.slice(300),x.detail),date:today},id);return;
- case 'remove':modal('确认删除'+kinds[x.kind]+'？',notes(x.title||x.ruleName||x.date)+notes('关联记录将保留并解除关联，相关统计会重新计算。')+row(b('close','取消','plain'),b('delete:'+id,'确认删除','danger')));return;
+ case 'remove':modal('确认删除'+kinds[x.kind]+'？',notes(x.title||x.ruleName||(x.kind==='log'&&x.detail)||x.date)+notes('关联记录将保留并解除关联，相关统计会重新计算。')+row(b('close','取消','plain'),b('delete:'+id,'确认删除','danger')));return;
  case 'delete':await save(erase(x),'已删除');return;
  }
  render()
