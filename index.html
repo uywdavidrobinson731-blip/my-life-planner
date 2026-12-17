@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff8f8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-PyXSQqcdW2ElUTFUKa29EN70LrQNKh8LzbNS06jk/Eg='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-qR8upmFCU39cIwur5jT6cUvbipxjPuQMdAEOaoi2CZM='; base-uri 'none'; form-action 'none'">
 <title>My Life Planner · 我的手账</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ac526d'/%3E%3Cpath d='M20 31V14Q13 9 6 12V28Q13 25 20 31Q27 25 34 28V12Q27 9 20 14' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -349,6 +349,17 @@ a:focus-visible,.jump:focus-visible,.path:focus-visible{outline:2px solid #ba6c8
 @media(max-width:720px){
  .metrics:has(>div:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.taskGrip{flex:0 0 28px;width:28px;height:38px;margin:-3px 0 -3px -7px;padding:0;color:#a56d80;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.taskGrip:hover,.taskGrip:focus-visible,.sorting .taskGrip{color:#853650;background:#f9e7ec}
+.taskStack .taskLine>.row{gap:8px}
+.taskStack .taskLine:has(.taskGrip) .paths{margin-left:58px}
+.sortingTasks,.sortingTasks *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
+.taskStack .taskLine{position:relative}
+.taskStack .sorting{background:#fff0f4;box-shadow:0 0 0 1px #eecad5;border-radius:9px}
+.dropBefore:before,.dropAfter:after{content:"";position:absolute;left:0;right:0;background:var(--rose);height:3px;z-index:2;border-radius:3px}
+.dropBefore:before{top:-2px}.dropAfter:after{bottom:-2px}
+@media(max-width:520px){.taskStack .taskLine:has(.taskGrip) .paths{margin-left:0}.taskStack .taskLine>.row{gap:7px}.taskGrip{height:44px;flex-basis:32px}}
+.taskPreview{position:fixed;pointer-events:none;z-index:50;color:#833550;background:#fff7fa;border:1px solid #d4a0b2;border-radius:10px;padding:6px 14px;font-size:.93rem;box-shadow:0 5px 20px #71394c26;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head>
 <body><div id="shell"><main class="welcome">正在打开手账…</main></div><dialog></dialog><div hidden id="toast" role="status"></div>
 <script>
@@ -451,6 +462,11 @@ async function sync(changes=[],restore=false){
 }
 function close(){ if($('#toast'))document.body.append($('#toast'));$('dialog').close();formState=null }
 async function save(changes,message='已保存'){
+ changes=changes.map(x=>{
+  const prev=get(x.id);
+  if(x.kind==='task'&&prev&&(prev.date!==x.date||!!prev.done!==!!x.done))return {...x,listSlot:freshSlot(x,uuid())};
+  return x
+ });
  if(!changes.length){close();return}
  await sync(changes);close();render();tell(message)
 }
@@ -516,7 +532,7 @@ const bookTips={
  vision:['留给未来的自己','先写下理想的生活，再选择时间跨度与生活方向。点开理想可以为它建立一个月目标。','area','goal','month'],
  goal:['这个月想过得怎样？','把想要的生活状态写在这里。选择相关理想、项目，月底再填实现情况。具体日期和时间放在月计划里。','vision','calendar','month'],
  calendar:['把时间留给具体事情','点日期打开当天的手账。添加日程后会同步出现在每日页。项目起止日也会出现在这里。','daily','goal','event'],
- task:['写下可以完成的动作','直接输入可快速添加。点「新建任务」可选项目、类型和日期。圆圈用于完成，点任务名可编辑或改期。','daily','project','event'],
+ task:['写下可以完成的动作','直接输入可快速添加。点「新建任务」可选项目、类型和日期。圆圈用于完成，点任务名可编辑或改期。按住左侧六个点上下拖动排序，日期保持不变。','daily','project','event'],
  event:['对照计划和实际','计划只表示安排。做完后点「记为实际」调整时间。若要算作项目打卡，选「记为推进」，同一次行动只需记一次。','calendar','daily','week'],
  project:['中断之后，从这里继续','点项目名看上次行动、当前阶段和下一步。可添加待办、安排时间，或记录一次推进。填写起止时间后自动出现在实际日程。','area','task','habit'],
  habit:['把行动累积起来','项目打卡归入项目，生活打卡直接归入生活方向。点击名称看统计。补记时修改日期。撤销时点开打卡明细。','daily','area','week'],
@@ -665,9 +681,91 @@ function dayLog(){
 }
 
 
-function tasksLinked(x,full=false){
+// A slot encodes display position only. Reordering swaps visible slots, leaving
+// scheduled dates and the positions of filtered-out tasks alone.
+function freshSlot(x,token=x.id){
+ return [x.date,x.done?1:0,String(x.created||0).padStart(16,'0'),token].join('|')
+}
+const taskSlot=x=>typeof x.listSlot==='string'&&x.listSlot||freshSlot(x);
+function taskOrder(a,b){
+ const l=taskSlot(a),r=taskSlot(b);
+ return r.slice(0,10).localeCompare(l.slice(0,10))||l.localeCompare(r)
+}
+function taskChanges(ids,from,to){
+ if(from===to||from<0||to<0||to>=ids.length||from>=ids.length)return [];
+ const before=ids.map(get),next=before.slice();
+ if(before.some(x=>x?.kind!=='task'))throw Error('待办已变动，请刷新后再试');
+ next.splice(to,0,next.splice(from,1)[0]);
+ return next.flatMap((x,i)=>before[i]===x?[]:[{...x,listSlot:taskSlot(before[i])}])
+}
+function sortableTasks(items,full=false){
+ const active=items.length>1;
+ return '<div class="taskStack">'+items.slice().sort(taskOrder).map(x=>taskRow(x,full,active)).join('')+'</div>'
+}
+function listPage(){
+ const shown=tasks().filter(x=>(!filter?x.date===day:filter==='all'||(filter==='completed'?x.done:!x.done))&&matches(x));
+ return strip([['','所选日'],['pending','所有未完成'],['completed','所有已完成'],['all','全部任务']])+card('待办清单',findBar('搜索任务、项目、日期')+quickTask()+(shown.length?sortableTasks(shown,true):empty('暂时没有待办')))
+}
+const taskGrip=x=>`<button type="button" class="taskGrip" data-grip="${e(x.id)}" aria-label="调整顺序：${e(x.title)}" aria-keyshortcuts="ArrowUp ArrowDown" title="上下拖动排序，也可按 ↑ ↓"><svg viewBox="0 0 12 18" width="12" height="18" fill="currentColor" aria-hidden="true">${[3,9,15].map(y=>`<circle cx="3" cy="${y}" r="1.5"/><circle cx="9" cy="${y}" r="1.5"/>`).join('')}</svg></button>`;
+let dragging=null;
+const listRows=grip=>Array.from(grip.closest('.taskStack').children);
+function changeTaskOrder(lines,from,to,keyboard=false){
+ if(from===to||!lines[to])return;
+ const ids=lines.map(line=>line.querySelector('.taskGrip').dataset.grip);
+ guarded(async()=>{
+  const quick=$('#quick input'),draft=quick?.value;
+  await flush();
+  if(!lines[from].isConnected)throw Error('清单已更新，请重新排序');
+  const changes=taskChanges(ids,from,to);
+  // Keep the other controls and any in-progress input intact during the save.
+  await sync(changes);
+  const newer=quick?.value??draft;
+  const search=$('#search input')?.value;
+  render();
+  if(newer&&$('#quick input'))$('#quick input').value=newer;
+  if(search!==undefined&&$('#search input'))$('#search input').value=search;
+  if(keyboard)$$('.taskGrip').find(g=>g.dataset.grip===ids[from])?.focus();
+  tell('待办顺序已保存')
+ })
+}
+function dropIndex(bounds,from,y){
+ let dest=from;
+ while(dest>0&&y<bounds[dest].top-3)dest--;
+ while(dest<bounds.length-1&&y>bounds[dest].bottom+3)dest++;
+ return dest
+}
+function showDrop(){
+ const d=dragging;
+ if(!d||!d.moved)return;
+ const {lines,from,y}=d;
+ // Target the row under the pointer, even when project tags make it taller.
+ const dest=dropIndex(lines.map(node=>node.getBoundingClientRect()),from,y);
+ d.preview.style.top=Math.max(6,y-48)+'px';
+ if(dest!==d.to){
+  d.mark?.classList.remove('dropBefore','dropAfter');d.mark=null;d.to=dest;
+  if(dest!==from){
+   d.mark=lines[dest];d.mark.classList.add(dest<from?'dropBefore':'dropAfter')
+  }
+ }
+ const top=lines[0].getBoundingClientRect().top,bottom=lines.at(-1).getBoundingClientRect().bottom;
+ const dy=y<60&&top<0?-12:y>window.innerHeight-60&&bottom>window.innerHeight?12:0;
+ if(dy)window.scrollBy(0,dy);
+ if(dy&&!d.frame)d.frame=requestAnimationFrame(()=>{d.frame=0;if(dragging===d)showDrop()})
+}
+function endSort(drop){
+ const d=dragging;if(!d)return;
+ dragging=null;cancelAnimationFrame(d.frame);d.preview?.remove();
+ d.mark?.classList.remove('dropBefore','dropAfter');
+ d.lines[d.from].classList.remove('sorting');
+ document.body.classList.remove('sortingTasks');
+ if(d.grip.hasPointerCapture(d.pointer))d.grip.releasePointerCapture(d.pointer);
+ if(drop&&d.moved)changeTaskOrder(d.lines,d.from,d.to);
+ else if(drop&&!d.moved)tell('按住六个点上下拖动，或按 ↑ ↓ 调整顺序')
+}
+
+function tasksLinked(x,full=false,sortable=false){
  const related=all('action').find(y=>y.forTask===x.id);
- return `<div class="taskLine">${row(b('toggle:'+x.id,x.done?ic('tick',15):'',`circle ${x.done?'done':''}`,x.done?'撤销完成':'完成任务')+block('edit:'+x.id,x.title,join(x.stage,x.type!=='其他'?x.type:'',x.origin?'灵感于 '+x.origin:''),x.done?'strike':'')+(x.done?tag('已完成'):icon('postpone:'+x.id,'next','推迟一天')))}${paths([full&&onDate(x.date),ref(get(x.project)),ref(get(area(x))),ref(get(x.source),'原始便签'),x.project&&(related?shortcut('edit:'+related.id,'查看推进','pen'):shortcut('doTask:'+x.id,'记推进','pen'))])}</div>`
+ return `<div class="taskLine">${row((sortable?taskGrip(x):'')+b('toggle:'+x.id,x.done?ic('tick',15):'',`circle ${x.done?'done':''}`,x.done?'撤销完成':'完成任务')+block('edit:'+x.id,x.title,join(x.stage,x.type!=='其他'?x.type:'',x.origin?'灵感于 '+x.origin:''),x.done?'strike':'')+(x.done?tag('已完成'):icon('postpone:'+x.id,'next','推迟一天')))}${paths([full&&onDate(x.date),ref(get(x.project)),ref(get(area(x))),ref(get(x.source),'原始便签'),x.project&&(related?shortcut('edit:'+related.id,'查看推进','pen'):shortcut('doTask:'+x.id,'记推进','pen'))])}</div>`
 }
 function recordFor(p,def={}){
  let hs=all('habit').filter(x=>x.project===p&&x.enabled==='启用'),h=hs.length===1?hs[0]:null;
@@ -858,8 +956,8 @@ const hot=(x,d=day)=>hits(x.id).filter(y=>y.date===d&&passes(y));
 const taskRow=tasksLinked;
 const quickTask=()=>`<form id="quick" class="quick">${ic('plus')}<input name="title" maxlength="300" placeholder="添加一项待办" aria-label="快速添加待办" required><button aria-label="添加待办">添加</button></form>`;
 function taskCard(){
- let a=on(tasks()).sort((x,y)=>+!!x.done-+!!y.done),done=a.filter(x=>x.done).length;
- return card('待办清单',a.map(x=>taskRow(x)).join('')+quickTask(),small(`${done} / ${a.length}`)+to('task','全部')+plus('new:task','添加详细任务'),'check')
+ let a=on(tasks()),done=a.filter(x=>x.done).length;
+ return card('待办清单',sortableTasks(a)+quickTask(),small(`${done} / ${a.length}`)+to('task','全部')+plus('new:task','添加详细任务'),'check')
 }
 const timed=x=>x.from?`${x.from} – ${x.to}${x.to<x.from?' 次日':''}`:'全天';
 function eventsOn(d){
@@ -988,7 +1086,7 @@ function content(){
  case 'vision':if(focus)return topicPage(get(focus));return card('生活愿景',listing(all('vision').sort(byDate)),small('时间跨度可自由填写'));
  case 'goal':if(focus)return topicPage(get(focus));return card('这个月想达到的状态',listing(goals()),to('month','月复盘'))+card('过往月份',uniq(all('goal').map(x=>x.date)).sort().reverse().map(x=>b('goMonth:'+x,e(x),'plain')).join('')||empty('新建目标后可按月回顾'));
  case 'calendar':return calendar();
- case 'task':return strip([['','所选日'],['pending','所有未完成'],['completed','所有已完成'],['all','全部任务']])+card('待办清单',findBar('搜索任务、项目、日期')+quickTask()+(tasks().filter(x=>(!filter?x.date===day:filter==='all'||(filter==='completed'?x.done:!x.done))&&matches(x)).sort(byDate).map(x=>taskRow(x,true)).join('')||empty('暂时没有待办')));
+ case 'task':return listPage();
  case 'event':return schedule();
  case 'project':return projectPage();
  case 'habit':return habitPage();
@@ -1139,6 +1237,41 @@ async function guarded(f){
  clicked=true;
  try{await f()}catch(err){tell(err.message||'操作失败，请重试')}finally{clicked=false}
 }
+document.addEventListener('pointerdown',ev=>{
+ const grip=ev.target.closest('.taskGrip');
+ if(!grip||dragging||!ev.isPrimary||ev.button!==0||clicked)return;
+ if(busy){tell('正在同步，请稍后拖动');return}
+ const lines=listRows(grip),from=lines.indexOf(grip.closest('.taskLine'));
+ grip.setPointerCapture(ev.pointerId);
+ dragging={grip,pointer:ev.pointerId,lines,from,to:from,start:ev.clientY,y:ev.clientY,frame:0}
+});
+document.addEventListener('pointermove',ev=>{
+ const d=dragging;if(!d||d.pointer!==ev.pointerId)return;
+ d.y=ev.clientY;
+ if(!d.moved){
+  if(Math.abs(d.y-d.start)<4)return;
+  d.moved=true;d.lines[d.from].classList.add('sorting');
+  const bounds=d.lines[d.from].getBoundingClientRect();
+  d.preview=document.createElement('span');d.preview.className='taskPreview';
+  d.preview.textContent=d.lines[d.from].querySelector('.block strong').textContent;
+  d.preview.setAttribute('aria-hidden','true');
+  d.preview.style.left=bounds.left+'px';d.preview.style.maxWidth=bounds.width+'px';
+  document.body.append(d.preview);
+  document.body.classList.add('sortingTasks')
+ }
+ showDrop()
+});
+document.addEventListener('pointerup',ev=>{if(dragging?.pointer===ev.pointerId){dragging.y=ev.clientY;showDrop();endSort(true)}});
+for(const type of ['pointercancel','lostpointercapture'])document.addEventListener(type,ev=>{if(dragging?.pointer===ev.pointerId)endSort(false)});
+window.addEventListener('blur',()=>endSort(false));
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&dragging){endSort(false);return}
+ const grip=ev.target.closest('.taskGrip');
+ if(!grip||dragging||!['ArrowUp','ArrowDown'].includes(ev.key))return;
+ ev.preventDefault();
+ const lines=listRows(grip),from=lines.indexOf(grip.closest('.taskLine'));
+ changeTaskOrder(lines,from,from+(ev.key==='ArrowUp'?-1:1),true)
+});
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-act]');if(!el)return;
  ev.preventDefault();guarded(()=>act(el.dataset.act))
@@ -1169,7 +1302,7 @@ document.addEventListener('submit',ev=>{
 });
 $('dialog').addEventListener('cancel',ev=>{ev.preventDefault();close()});
 async function poll(){
- if(!ready||busy||clicked||document.hidden||$('dialog').open||document.activeElement.matches('input,textarea,select')||$('#quick input')?.value)return;
+ if(!ready||busy||clicked||dragging||document.hidden||$('dialog').open||document.activeElement.matches('input,textarea,select')||$('#quick input')?.value)return;
  let n=now(),changed=n!==today;if(day===today)day=n;today=n;if(changed)render();
  try{
   if(Object.keys(drafts).length)await flush();
