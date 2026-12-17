@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff8f8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Kukv092dghd4mn76+DMk1qhHCVGkvH740lE95BXtI30='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-PyXSQqcdW2ElUTFUKa29EN70LrQNKh8LzbNS06jk/Eg='; base-uri 'none'; form-action 'none'">
 <title>My Life Planner · 我的手账</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ac526d'/%3E%3Cpath d='M20 31V14Q13 9 6 12V28Q13 25 20 31Q27 25 34 28V12Q27 9 20 14' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -603,7 +603,7 @@ const showLink=(movie=false,cls='path')=>ext(watchUrl+(movie?'#movies':''),movie
 function shortcuts(){
  const sites=projects().filter(x=>projectUrl(x.website)).map(p=>({id:p.id,title:p.title,html:ext(projectUrl(p.website),p.title,'book','jump'),auto:p.status==='进行中'}));
  return [...sites,{id:'series',title:'我的剧集',html:showLink(false,'jump'),auto:true},{id:'cinema',title:'我的电影',html:showLink(true,'jump'),auto:true},
- ...[['money','随手记账','wallet'],['note','灵感便签','note'],['task','新建待办','check'],['log','其他记录','book'],['event','安排时间','clock']].map(([k,t,i])=>({id:k,title:t,html:shortcut('new:'+k,t,i,'jump'),auto:['money','note'].includes(k)})),
+ ...[['money','随手记账','wallet'],['note','灵感便签','note'],['task','新建待办','check'],['log','其他记录','book'],['event','安排时间','clock']].map(([k,t,i])=>({id:k,title:t,html:shortcut(k==='note'?'nav:note':'new:'+k,t,i,'jump'),auto:['money','note'].includes(k)})),
  ...['week','month','calendar','goal','area','habit','park'].map(k=>({id:k,title:pages[k][1],html:shortcut('nav:'+k,pages[k][1],pages[k][2],'jump')}))]
 }
 const pickedLinks=()=>prefs().links===undefined?shortcuts().filter(x=>x.auto).map(x=>x.id):idsOf(prefs().links);
@@ -934,7 +934,11 @@ const findBar=(hint,extra='')=>`<form id="search" class="search">${ic('search')}
 function notePage(){
  let park=page==='park',a=all('note').filter(x=>park?['park','archive'].includes(x.state):true);
  let cats=uniq(a.map(x=>x.category));
- return strip(park?[['','已停放'],['archive','已归档']]:[['','所有便签'],['inbox','待整理'],['converted','已转化']])+findBar('搜索想法、日期或来源',park?`<select name="sub" aria-label="分类">${options([['','全部分类'],...cats],sub)}</select>`:'')+(grid(a.filter(x=>(!filter&&!park||x.state===(filter||'park'))&&(!sub||x.category===sub)&&matches(x)).sort(byDate).map(x=>sticky(x)).join(''),'stickers')||card('灵感',empty('这里还没有便签')))
+ const tabs=park?[['','已停放'],['archive','已归档']]:[['inbox','待整理'],['','所有便签'],['converted','已转化']];
+ const category=park?`<select name="sub" aria-label="分类">${options([['','全部分类'],...cats],sub)}</select>`:'';
+ const shown=a.filter(x=>(!filter&&!park||x.state===(filter||'park'))&&(!sub||x.category===sub)&&matches(x)).sort(byDate);
+ const msg=query||sub?'没有找到匹配的便签':filter==='inbox'?'暂无待整理的便签':'这里还没有便签';
+ return strip(tabs)+findBar('搜索想法、日期或来源',category)+(shown.length?grid(shown.map(x=>sticky(x)).join(''),'stickers'):card('灵感',empty(msg)))
 }
 const matches=x=>[x.title,x.detail,x.date,x.category,title(x.project),title(x.board)].join(' ').toLowerCase().includes(query.toLowerCase());
 
@@ -1015,7 +1019,7 @@ function render(){
  if(day===today&&dailyView)document.title='今日手账 · My Life Planner';else document.title=caption+' · My Life Planner';
 }
 function navTo(p,id=''){
- page=p;focus=id;filter=query=sub='';period='month';close();render();window.scrollTo(0,0)
+ page=p;focus=id;filter=p==='note'?'inbox':'';query=sub='';period='month';close();render();window.scrollTo(0,0)
 }
 function choose(kind,extra){
  let def={};
