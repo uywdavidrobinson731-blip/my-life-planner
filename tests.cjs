@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'), js=html.split('<script>')[1].split('</script>')[0];
 assert.ok(html.includes(crypto.createHash('sha256').update(js).digest('base64')));
 const local=new Map(),dom={}, el=q=>dom[q]??={append(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},classList:{remove(){},toggle(){}},matches(){return false}};
-const ctx={FormData:class extends Map {constructor(){super()}getAll(){return []}},URL,assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
+const ctx={FormData:class extends Map {constructor(f){super(Object.entries(f?.fields||{}))}getAll(){return []}},URL,assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
 const init=js.split("let clicked=false;")[0];
 vm.runInNewContext(init+ `
 (async()=>{
@@ -88,6 +88,41 @@ await act('guide');ok($('dialog').innerHTML.includes('周末'),true);close();
 await act('customize');ok($('dialog').innerHTML.includes('随手记账'),true);close();
 for(const k in pages){page=k;focus='';ok(!helpLine().includes('undefined'),true)}
 page='daily';
+
+const writeLog=async (id,values)=>{
+ formState={x:get(id)||{id,kind:'log',date:day},source:''};
+ await submitForm({fields:values,elements:{namedItem(){return {required:false}}}});
+};
+const noCategory={title:'',detail:'   一句话手记   ',area:'',board:''};
+await writeLog('plainLog',noCategory);
+ok(get('plainLog').detail,'一句话手记');ok(get('plainLog').title,'');
+ok(get('plainLog').area,'');ok(get('plainLog').board,'');
+ok(dayLog().split('一句话手记').length,2);
+ok(review('month').includes('一句话手记'),true);
+const basicFields=fields(get('plainLog'));
+ok(basicFields.includes('＋ 新建分类'),true);ok(basicFields.includes('标题（选填）'),true);
+ok(basicFields.includes('关联生活方向（选填）'),true);
+page='log';filter='@none';ok(logPage().includes('一句话手记'),true);
+const addCategory={...noCategory,board:'@new',newBoard:'   阅读    '};
+let baseBoards=all('board').length;
+await writeLog('plainLog',addCategory);
+const category=get(get('plainLog').board);
+ok(category.title,'阅读');ok(category.kind,'board');ok('newBoard' in get('plainLog'),false);
+ok(all('board').length,baseBoards+1);
+filter=category.id;ok(logPage().includes('一句话手记'),true);
+ok(fields(get('plainLog')).includes('selected>阅读'),true);
+await writeLog('similarLog',{...addCategory,area:'area',detail:'另一次记录'});
+ok(all('board').length,baseBoards+1);ok(get('similarLog').board,category.id);
+ok(area(get('similarLog')),'area');ok(area(get('plainLog')),'');
+ok(areaDetail(get('area')).includes('另一次记录'),true);
+await assert.rejects(writeLog('invalidLog',{...noCategory,detail:'  '}),/内容/);
+await assert.rejects(writeLog('noName',{...addCategory,newBoard:' '}),/分类名称/);
+ok(get('invalidLog'),undefined);ok(get('noName'),undefined);
+await save(erase(category));
+ok(get('plainLog').board,'');ok(get('similarLog').area,'area');
+ok(get('plainLog').detail,'一句话手记');
+await save(erase(get('plainLog')));await save(erase(get('similarLog')));
+page='daily';filter='';
 
 let data=JSON.parse(JSON.stringify({format:'my-life-planner/1',records:all()}));ok(parseBackup(data).length,15);
 let fail=false;try{parseBackup({format:data.format,records:[{id:'bad'}]})}catch{fail=true}ok(fail,true);
