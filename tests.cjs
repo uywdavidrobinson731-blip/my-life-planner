@@ -48,10 +48,26 @@ await act('toggle:task');ok(progress(get('project')),100);ok(work().length,3);ok
 await act('toggle:task');ok(progress(get('project')),0);await act('postpone:task');ok(get('task').date,'2027-01-01');
 await act('state:project:已暂停');ok(get('project').status,'已暂停');await act('state:project:进行中');ok(get('project').status,'进行中');
 ok(hot(get('habit')).length,1);ok(passes({amount:1,minimum:2}),false);
-await act('park:note:park');ok(get('note').date,'2026-12-31');ok(get('note').state,'park');
+// Both navigation entries open the inbox. Filtering never rewrites a note.
+ok(shortcutBar().includes('data-act="nav:note"'),true);
+ok(diary().includes('data-act="new:note"'),true);
+await act('nav:note');ok(filter,'inbox');
+ok(notePage().includes('data-act="filter:inbox" class="chosen"'),true);
+ok(notePage().includes('edit:note'),true);
+await act('filter:');ok(filter,'');ok(notePage().includes('edit:note'),true);
+await act('nav:note');ok(filter,'inbox');
+await act('park:note:park');
+ok(notePage().includes('edit:note'),false);ok(notePage().includes('暂无待整理的便签'),true);
+await act('filter:');ok(notePage().includes('edit:note'),true);
+await act('nav:park');ok(filter,'');ok(notePage().includes('edit:note'),true);
+await act('nav:note');ok(filter,'inbox');ok(notePage().includes('edit:note'),false);
+await act('nav:daily');ok(filter,'');ok(get('note').date,'2026-12-31');ok(get('note').state,'park');
 await act('park:note:archive');ok(get('note').state,'archive');
 ok(cents(get('money')),1041);
 await save([{...get('note'),state:'converted',dest:'task',previous:'park'}, {...get('task'),source:'note',origin:day}]);ok(get('task').origin,day);
+await act('nav:note');ok(notePage().includes('edit:note'),false);
+await act('filter:converted');ok(notePage().includes('edit:note'),true);
+await act('nav:daily');await act('nav:note');ok(filter,'inbox');await act('nav:daily');
 let unlinked=erase(get('task')).find(x=>x.id==='note');ok(unlinked.state,'park');
 ok(range('2027-01-01','week')[0],'2026-12-28');ok(range('2027-01-01','week')[1],'2027-01-03');
 ok(range('2026-12-31','year')[0],'2026-01-01');ok(range('2026-12-31','year')[1],'2026-12-31');
