@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f9f8f3">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-cx84zqkGZwnB9IsOXl2rOdsuzs3oXHslg3YyWtnY6kI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-kGh3jLEH4Rb3LU3RkKXj5sxFY2D7DdwNV6W0FZh+Rio='; base-uri 'none'; form-action 'none'">
 <title>My Life Planner · 我的手账</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23536f59'/%3E%3Cpath d='M20 31V14Q13 9 6 12V28Q13 25 20 31Q27 25 34 28V12Q27 9 20 14' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -204,6 +204,12 @@ aside{padding:14px 12px 8px}aside .logo{margin-bottom:6px}
 .group{margin:8px 0 4px 14px}nav button{padding:4px 14px;margin:1px 0;line-height:1.45}
 footer{margin-top:5px;padding-top:3px}.profile{padding:7px 12px}
 }
+
+.projectLink{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.875rem;font-weight:500;line-height:1.45;text-decoration:none;color:var(--green);border-radius:9px;background:var(--soft);margin:4px 0;padding:8px 11px;white-space:nowrap;flex:none}
+.projectLink:hover{background:#d6e4cf;color:#294835}
+.projectLink:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.card>small+.projectLink{display:flex;width:fit-content;margin:14px 0}
+@media(max-width:410px){.proj .row:has(.projectLink){gap:6px;flex-wrap:wrap}.proj .row:has(.projectLink) .block{min-width:105px}.projectLink{padding:8px}.projectLink svg{display:none}}
 </style></head>
 <body><div id="shell"><main class="welcome">正在打开手账…</main></div><dialog></dialog><div hidden id="toast" role="status"></div>
 <script>
@@ -365,7 +371,7 @@ function fields(x){
   case 'area':return t('方向名称')+desc('detail','我在意什么');
   case 'vision':return t('理想')+pair(input('scale','时间跨度','text','list="scales"',true)+`<datalist id="scales">${options(['1 年','5 年','10 年','20 年'])}</datalist>`,a())+date('记录日期')+desc('detail','我希望过怎样的生活');
   case 'goal':return t('希望达到的生活状态')+pair(input('date','所属月份','month','',true),a())+desc('detail','发展要求与衡量标准')+pick('status','实现情况',goalStates)+desc('result','实际情况');
-  case 'project':return t('项目名称')+pair(a(),pick('status','状态',states))+desc('detail','项目描述')+desc('goal','项目目标')+pair(date('开始日期'),input('end','截止日期','date'))+desc('stages','阶段划分 · 每行一个阶段')+pair(input('stage','当前阶段','text','list="stages"')+'<datalist id="stages"></datalist>',input('progress','未拆任务时的进度 %','number','min="0" max="100"'))+desc('where','当前做到哪里了')+desc('next','下一步行动')+desc('rule','推进与打卡标准')+small('拆分任务后按已完成任务占比计算进度。项目详情内可配置打卡频率和计量方式。');
+  case 'project':return t('项目名称')+input('website','项目网站（选填）','url','placeholder="https://…" maxlength="2048"')+pair(a(),pick('status','状态',states))+desc('detail','项目描述')+desc('goal','项目目标')+pair(date('开始日期'),input('end','截止日期','date'))+desc('stages','阶段划分 · 每行一个阶段')+pair(input('stage','当前阶段','text','list="stages"')+'<datalist id="stages"></datalist>',input('progress','未拆任务时的进度 %','number','min="0" max="100"'))+desc('where','当前做到哪里了')+desc('next','下一步行动')+desc('rule','推进与打卡标准')+small('已关联网站时，可留空进度以在原站查看。拆分任务后按手账内已完成的任务占比计算。');
   case 'task':return t('要做什么')+pair(date(),pick('type','类型',taskTypes))+linked()+input('stage','项目阶段','text','list="stages"')+'<datalist id="stages"></datalist>'+desc()+ (x.done?input('completed','完成日期','date','',true):'');
   case 'event':return t('事项名称')+pair(date(),pick('type','日程类型',types))+pair(input('from','开始时间','time'),input('to','结束时间','time'))+small('可留空表示全天事项，实际记录须填写起止时间。结束早于开始时按跨夜计算，时长归入开始日。')+linked()+desc();
   case 'habit':return t('打卡名称')+pair(pick('scope','打卡类型',['项目打卡','非项目打卡']),pick('enabled','启用状态',['启用','停用']))+p()+a()+desc('standard','有效打卡标准')+pair(num('target','目标次数',1,1,true),pick('cycle','频率',['每天','每周','每月','每年']))+pair(text('unit','计量单位'),num('minimum','单次最低数量',0,'any'))+small('记录达到最低数量时计入有效次数。文字标准由你在记录时判断。');
@@ -400,7 +406,25 @@ function updateFields(){
   $('#editor small').textContent=h?join('单位 '+h.unit,h.standard,h.minimum?'最低 '+h.minimum+' '+h.unit:''):'未选择规则时，作为项目行动保存';
  }else if(el('project'))hide('area',!!p);
 }
+function projectUrl(value){
+ if(!value)return '';
+ try{
+  const url=new URL(value);
+  if(url.protocol==='https:'&&!url.username&&!url.password)return url.href;
+ }catch{}
+ return ''
+}
+function projectLink(p){
+ const url=projectUrl(p.website);
+ return url?`<a class="projectLink" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="${e(url)}" aria-label="打开${e(p.title)}网站">${ic('book',16)}打开网站</a>`:''
+}
+const externalProgress=p=>!!projectUrl(p.website)&&p.progress===''&&!tasks(p.id).length&&p.status!=='已完成';
 function normalize(x){
+ if(x.kind==='project'&&x.website){
+  const url=projectUrl(x.website);
+  if(!url)throw Error('请填写 https 开头、不含账户密码的网站地址');
+  x.website=url;
+ }
  if(x.kind==='project'&&x.end&&x.end<x.date)throw Error('截止日期请选在开始日期之后');
  if(['event','action'].includes(x.kind)&&((!x.from!==!x.to)||((x.from||x.type==='实际')&&x.from===x.to)))throw Error('请填写不同的起止时间');
  if(['event','task'].includes(x.kind)&&x.project)x.area='';
@@ -483,7 +507,7 @@ function projectCard(){
  let a=projects().filter(x=>x.status==='进行中'&&x.date<=day);
  return card('项目推进',a.map(p=>{
   let hs=all('habit').filter(x=>x.project===p.id&&x.enabled==='启用'),n=progress(p);
-  return `<div class="proj">${row(block('project:'+p.id,p.title,p.next||p.stage)+small(n+'%')+(!hs.length?plus('move:'+p.id,'记录行动'):''))}${bar(n)}${hs.map(x=>habitRow(x)).join('')}</div>`
+  return `<div class="proj">${row(block('project:'+p.id,p.title,p.next||p.stage)+(externalProgress(p)?'':small(n+'%'))+projectLink(p)+(!hs.length?plus('move:'+p.id,'记录行动'):''))}${externalProgress(p)?'':bar(n)}${hs.map(x=>habitRow(x)).join('')}</div>`
  }).join('')||empty('暂无进行中的项目','new:project','新建项目'),to('project','全部'),'folder')
 }
 function daily(){
@@ -509,14 +533,14 @@ function areaPage(){
  return grid(a.map((x,i)=>{let w=allWork.filter(y=>area(y)===x.id);return `<section class="card area tone${i%4}">${row(block('area:'+x.id,x.title,x.detail),`<div class="tools">${i?icon('sort:'+x.id+':-1','up','上移'):''}${i<a.length-1?icon('sort:'+x.id+':1','down','下移'):''}${edit(x.id)}</div>`)}${summaryStats(w)}${b('area:'+x.id,'查看目标与行动','textBtn')}</section>`}).join(''))||empty('从一个生活方向开始','new:area','新增方向')
 }
 function projectList(a){
- return a.map(x=>`<div class="proj">${row(block('project:'+x.id,x.title,join(title(x.area),x.stage,x.end?'截止 '+x.end:'',x.status)),tag(progress(x)+'%'))}${bar(progress(x))}${x.next?notes('下一步 · '+x.next):''}</div>`).join('')||empty('这个分类暂无项目')
+ return a.map(x=>`<div class="proj">${row(block('project:'+x.id,x.title,join(title(x.area),x.stage,x.end?'截止 '+x.end:'',x.status)),(externalProgress(x)?'':tag(progress(x)+'%'))+projectLink(x))}${externalProgress(x)?'':bar(progress(x))}${x.next?notes('下一步 · '+x.next):''}</div>`).join('')||empty('这个分类暂无项目')
 }
 function projectPage(){
  let p=get(focus);
  if(!p)return strip([['','全部'],...states.map(s=>[s,s])])+card('项目一览',projectList(projects().filter(x=>!filter||x.status===filter).sort(byDate)),small('点击项目查看详情'));
  let t=tasks(p.id),done=t.filter(x=>x.done),a=work().filter(x=>x.project===p.id),h=all('habit').filter(x=>x.project===p.id),n=progress(p),stages=uniq([...(p.stages||'').split('\n'),...t.map(x=>x.stage)]),enabled=p.status==='进行中';
  let actions=(enabled?['已暂停','已完成','已取消','已归档']:['进行中',...(p.status==='已归档'?[]:['已归档'])]).map(s=>b(`state:${p.id}:${s}`,s==='进行中'?'恢复':s.slice(1),'plain')).join('');
- return card(p.title,small(join(title(p.area),p.date,p.end?'至 '+p.end:'',p.origin?'灵感于 '+p.origin:''))+notes(p.detail)+notes(p.goal?'目标 · '+p.goal:'')+row(`<b>${n}%</b>`+small(join(p.stage,`任务 ${done.length} / ${t.length}`)))+bar(n)+meter([['推进打卡',a.filter(x=>x.kind==='action'&&passes(x)).length+' 次'],['推进天数',uniq(a.map(x=>x.date)).length],['累计投入',time(worked(a))]])+`<div class="tools wrapbtn">${actions}</div>`,tag(p.status)+edit(p.id))+
+ return card(p.title,small(join(title(p.area),p.date,p.end?'至 '+p.end:'',p.origin?'灵感于 '+p.origin:''))+projectLink(p)+notes(p.detail)+notes(p.goal?'目标 · '+p.goal:'')+(externalProgress(p)?notes(p.stage):row(`<b>${n}%</b>`+small(join(p.stage,`任务 ${done.length} / ${t.length}`)))+bar(n))+meter([['推进打卡',a.filter(x=>x.kind==='action'&&passes(x)).length+' 次'],['推进天数',uniq(a.map(x=>x.date)).length],['累计投入',time(worked(a))]])+`<div class="tools wrapbtn">${actions}</div>`,tag(p.status)+edit(p.id))+
  grid(col(card('接着上次做',notes(p.where||'还没有进度描述')+notes(p.next?'下一步 · '+p.next:'')+(p.next?b('nextTask:'+p.id,ic('plus',16)+'加入待办','textBtn'):'')+stages.map(s=>{let ts=t.filter(x=>x.stage===s);return row(`<span>${e(s)}</span>`,small(`${ts.filter(x=>x.done).length}/${ts.length}`)+plus('stageTask:'+p.id+':'+stages.indexOf(s),'添加阶段任务'))}).join(''),edit(p.id))+card('未完成',t.filter(x=>!x.done).map(x=>taskRow(x,true)).join('')||empty('没有待办'),plus('new:task','新任务'))+card('已完成',done.map(x=>taskRow(x,true)).join('')||empty('还没有完成的任务')))+col(card('项目打卡',notes(p.rule)+h.map(x=>habitRow(x)).join('')+b('move:'+p.id,ic('plus')+'自由记录一次推进','textBtn'),plus('new:habit:project','新规则'))+card('项目节点',listing(all('event').filter(x=>x.project===p.id&&!actual(x)).sort(byDate)),plus('new:event:项目节点','新节点'))))+card('历史行动',historyList(a),small('打卡填写起止时间后同步到实际日程，只计一次'))
 }
 function calendar(){
