@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f9f8f3">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-NaJi6RNnRuYKCu1EkhwNOae+9VRZGIqJMe7a1yXJZk4='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-cx84zqkGZwnB9IsOXl2rOdsuzs3oXHslg3YyWtnY6kI='; base-uri 'none'; form-action 'none'">
 <title>My Life Planner · 我的手账</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23536f59'/%3E%3Cpath d='M20 31V14Q13 9 6 12V28Q13 25 20 31Q27 25 34 28V12Q27 9 20 14' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -199,6 +199,11 @@ summary{font-size:1rem;font-weight:500;padding:5px}details[open] summary{margin-
 }
 @media(max-width:390px){.workspace{padding-left:10px;padding-right:10px}.primary{padding:8px}.dateSwitch{bottom:10px}.card{padding:13px}.weekstrip .icon{width:20px}.calendar{padding:5px}.tools{gap:2px}h1{font-size:1.6rem}.login .cover{height:140px}.search{gap:2px;padding:6px}.trackHead small{display:block;width:100%}}
 
+@media(min-width:971px) and (max-height:760px){
+aside{padding:14px 12px 8px}aside .logo{margin-bottom:6px}
+.group{margin:8px 0 4px 14px}nav button{padding:4px 14px;margin:1px 0;line-height:1.45}
+footer{margin-top:5px;padding-top:3px}.profile{padding:7px 12px}
+}
 </style></head>
 <body><div id="shell"><main class="welcome">正在打开手账…</main></div><dialog></dialog><div hidden id="toast" role="status"></div>
 <script>
@@ -210,7 +215,7 @@ const span=(a,b)=>{let r=[];for(let s=a;s<=b&&r.length<370;s=add(s,1))r.push(s);
 const uuid=()=>crypto.randomUUID(), byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||((b.created||0)-(a.created||0));
 let today=now(),day=today,page='daily',focus='',filter='',query='',period='month',sub='',sess=null,rows=new Map(),versions=new Map(),rev=0,ready=false,busy=false,formState=null,lastSync=0,noticeTimer,refreshing=null;
 const get=id=>rows.get(id), all=k=>[...rows.values()].filter(x=>!k||x.kind===k), on=(a,d=day)=>a.filter(x=>x.date===d), between=(a,[lo,hi])=>a.filter(x=>x.date>=lo&&x.date<=hi), title=id=>get(id)?.title||'', dirs=()=>all('area').sort((a,b)=>a.rank-b.rank), projects=()=>all('project'), area=x=>get(x.project)?.area||x.area||'', nameOf=x=>title(x.project)||title(area(x)), relevant=(x,k,s)=>x[k]===s, dated=(k,r)=>between(all(k),r).sort(byDate);
-const tasks=p=>all('task').filter(x=>!p||x.project===p), hits=h=>all('action').filter(x=>!h||x.habit===h), actionName=x=>x.title||title(x.habit)||x.ruleName||'打卡', actual=x=>x.kind==='event'&&x.type==='实际', work=()=>all().filter(x=>x.kind==='action'||actual(x)||(x.kind==='task'&&x.done)).map(x=>x.kind==='task'?{...x,date:x.completed||x.date}:x).sort(byDate), worked=a=>sum(a,x=>duration(x)), progress=p=>{let a=tasks(p.id);return p.status==='已完成'?100:a.length?pct(a.filter(x=>x.done).length,a.length):Number(p.progress||0)};
+const tasks=p=>all('task').filter(x=>!p||x.project===p), hits=h=>all('action').filter(x=>!h||x.habit===h), actionName=x=>x.title||title(x.habit)||x.ruleName||'打卡', actual=x=>(x.kind==='event'&&x.type==='实际')||(x.kind==='action'&&!!x.from&&!!x.to), work=()=>all().filter(x=>x.kind==='action'||actual(x)||(x.kind==='task'&&x.done)).map(x=>x.kind==='task'?{...x,date:x.completed||x.date}:x).sort(byDate), worked=a=>sum(a,x=>duration(x)), progress=p=>{let a=tasks(p.id);return p.status==='已完成'?100:a.length?pct(a.filter(x=>x.done).length,a.length):Number(p.progress||0)};
 const nav=[['日常',[['daily','今日手账','sun'],['task','待办清单','check'],['event','日程与记录','clock'],['habit','打卡','flower']]],['方向与计划',[['area','生活导航','compass'],['vision','我的理想','stars'],['goal','月目标','target'],['calendar','月计划','cal'],['project','我的项目','folder']]],['回顾与收藏',[['week','周复盘','week'],['month','月复盘','moon'],['note','灵感便签','note'],['park','灵感停车场','bulb'],['money','记账','wallet'],['log','其他记录','book']]]], pages=Object.fromEntries(nav.flatMap(a=>a[1]).map(x=>[x[0],x]));
 const icons={
 sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
@@ -364,7 +369,7 @@ function fields(x){
   case 'task':return t('要做什么')+pair(date(),pick('type','类型',taskTypes))+linked()+input('stage','项目阶段','text','list="stages"')+'<datalist id="stages"></datalist>'+desc()+ (x.done?input('completed','完成日期','date','',true):'');
   case 'event':return t('事项名称')+pair(date(),pick('type','日程类型',types))+pair(input('from','开始时间','time'),input('to','结束时间','time'))+small('可留空表示全天事项，实际记录须填写起止时间。结束早于开始时按跨夜计算，时长归入开始日。')+linked()+desc();
   case 'habit':return t('打卡名称')+pair(pick('scope','打卡类型',['项目打卡','非项目打卡']),pick('enabled','启用状态',['启用','停用']))+p()+a()+desc('standard','有效打卡标准')+pair(num('target','目标次数',1,1,true),pick('cycle','频率',['每天','每周','每月','每年']))+pair(text('unit','计量单位'),num('minimum','单次最低数量',0,'any'))+small('记录达到最低数量时计入有效次数。文字标准由你在记录时判断。');
-  case 'action':return pick('habit','打卡项目',listOpts(all('habit'),'项目自由推进'))+p()+date()+input('title','行动内容','text','maxlength="500"')+pair(num('amount','完成数量',0,'any',true),minutes())+small('actionHint')+pick('valid','是否符合文字标准',['符合','仅记录'])+desc('detail','成果与备注');
+  case 'action':return pick('habit','打卡项目',listOpts(all('habit').filter(h=>h.enabled==='启用'||h.id===x.habit),'项目自由推进'))+p()+date()+input('title','行动内容','text','maxlength="500"')+pair(num('amount','完成数量',0,'any',true),minutes())+small('actionHint')+pair(input('from','开始时间（选填）','time'),input('to','结束时间（选填）','time'))+small('填写起止时间后，自动计算投入分钟并显示在实际日程中。')+pick('valid','是否符合文字标准',['符合','仅记录'])+desc('detail','成果与备注');
   case 'note':return `<div class="swatches">${palette.map((c,i)=>`<label style="background:${c}"><input aria-label="便签颜色 ${i+1}" type="radio" name="color" value="${i}" ${+x.color===i?'checked':''}>${ic('tick',18)}</label>`).join('')}</div>`+input('title','想法','long','placeholder="趁还记得，写下来…" ',true)+input('detail','来源或触发（选填）')+(x.state==='park'||x.state==='archive'?input('category','分类','text','list="categories"')+categoryList('note'):'')+(get(x.id)?small('最初记录于 '+x.date):date('灵感日期'));
   case 'money':return pair(pick('type','类型',['支出','收入']),num('amount','金额（元）',0.01,0.01,true))+pair(date(),input('category','分类','text','list="categories"',true))+categoryList('money')+desc();
   case 'board':return t('板块名称')+desc('detail','板块说明');
@@ -376,6 +381,7 @@ const categoryList=k=>`<datalist id="categories">${options(uniq(all(k).map(x=>x.
 
 function form(kind,existing,defaults={},source=''){
  let x={id:uuid(),kind,created:Date.now(),date:kind==='goal'?month(day):day,rank:Math.max(0,...dirs().map(x=>+x.rank))+1,color:'0',state:'inbox',target:1,unit:'次',amount:kind==='money'?'':1,scale:'1 年',progress:0,...defaults,...existing};
+ if(kind==='habit'&&!x.project&&!dirs().length&&!projects().length){modal('先设置打卡归属',notes('项目打卡需要对应的项目，生活打卡需要对应的方向。')+row(primary('new:area','生活方向'),primary('new:project','项目')));return}
  formState={x,source};
  modal((existing?'编辑':'新建')+kinds[kind],`<form id="editor">${fields(x)}<div class="formEnd">${existing?b('remove:'+x.id,kind==='action'?'撤销打卡':'删除','danger'):''}<span></span>${b('close','取消','plain')}<button class="primary">保存</button></div></form>`,'editing');
  updateFields();
@@ -388,23 +394,26 @@ function updateFields(){
  if(x.kind==='habit'){
   let is=el('scope').value==='项目打卡';hide('project',!is);hide('area',is);el(is?'project':'area').required=true;
  }else if(x.kind==='action'){
+  el('minutes').readOnly=!!el('from').value&&!!el('to').value;
+  if(el('minutes').readOnly)el('minutes').value=duration({from:el('from').value,to:el('to').value});
   hide('project',!!h);el('project').required=!h;
   $('#editor small').textContent=h?join('单位 '+h.unit,h.standard,h.minimum?'最低 '+h.minimum+' '+h.unit:''):'未选择规则时，作为项目行动保存';
  }else if(el('project'))hide('area',!!p);
 }
 function normalize(x){
  if(x.kind==='project'&&x.end&&x.end<x.date)throw Error('截止日期请选在开始日期之后');
- if(x.kind==='event'&&((!x.from!==!x.to)||((x.from||x.type==='实际')&&x.from===x.to)))throw Error('请填写不同的起止时间');
+ if(['event','action'].includes(x.kind)&&((!x.from!==!x.to)||((x.from||x.type==='实际')&&x.from===x.to)))throw Error('请填写不同的起止时间');
  if(['event','task'].includes(x.kind)&&x.project)x.area='';
  if(x.kind==='habit'){
   if(x.scope==='项目打卡')x.area='';else x.project='';
  }
  if(x.kind==='action'){
   let h=get(x.habit);
+  if(h&&!h.project&&!h.area&&!get(x.id))throw Error('请先编辑规则，指定打卡所属方向或项目');
   x.project=h?h.project:x.project;x.area=h?h.area:'';
   x.unit=h?.unit||'次';x.minimum=h?.minimum||0;x.ruleName=h?.title||'项目推进';
   if(!x.habit&&!x.title)throw Error('请写下这次推进的内容');
-  if(x.unit==='分钟'&&!x.minutes)x.minutes=+x.amount;
+  if(x.from)x.minutes=duration(x);if(x.unit==='分钟'){if(+x.minutes)x.amount=+x.minutes;else x.minutes=+x.amount}
  }
  if(x.kind==='money')x.amount=Number(x.amount).toFixed(2);
  return x
@@ -437,7 +446,7 @@ function erase(x){
 const passes=x=>x.valid!=='仅记录'&&+x.amount>=+(x.minimum||0);
 const hot=(x,d=day)=>hits(x.id).filter(y=>y.date===d&&passes(y));
 function taskRow(x,full=false){
- return row(b('toggle:'+x.id,x.done?ic('tick',15):'',`circle ${x.done?'done':''}`,x.done?'撤销完成':'完成任务')+block('edit:'+x.id,x.title,join(full?x.date:'',name(x),x.type==='必须完成'?'必须完成':'',x.origin?'灵感于 '+x.origin:''),x.done?'strike':'')+(x.done?tag('已完成'):icon('postpone:'+x.id,'next','推迟一天')))}
+ return row(b('toggle:'+x.id,x.done?ic('tick',15):'',`circle ${x.done?'done':''}`,x.done?'撤销完成':'完成任务')+block('edit:'+x.id,x.title,join(full?x.date:'',name(x),x.type!=='其他'?x.type:'',x.origin?'灵感于 '+x.origin:''),x.done?'strike':'')+(x.done?tag('已完成'):icon('postpone:'+x.id,'next','推迟一天')))}
 const quickTask=()=>`<form id="quick" class="quick">${ic('plus')}<input name="title" maxlength="300" placeholder="添加一项待办" aria-label="快速添加待办" required><button aria-label="添加待办">添加</button></form>`;
 function taskCard(){
  let a=on(tasks()).sort((x,y)=>+!!x.done-+!!y.done),done=a.filter(x=>x.done).length;
@@ -445,7 +454,7 @@ function taskCard(){
 }
 const timed=x=>x.from?`${x.from} – ${x.to}${x.to<x.from?' 次日':''}`:'全天';
 function eventsOn(d){
- let es=on(all('event'),d);
+ let es=on(all('event'),d).concat(on(hits(),d).filter(actual).map(x=>({...x,title:actionName(x),type:'实际'})));
  for(let p of projects()){
   if(p.end===d)es.push({...p,type:'DDL',title:p.title+' · 截止'});
   if(p.date===d)es.push({...p,type:'项目节点',title:p.title+' · 开始'});
@@ -457,7 +466,7 @@ function schedule(){
  let line=(actualCol)=>{
   let rows=a.filter(x=>actual(x)===actualCol);
   return `<div class="track"><div class="trackHead">${actualCol?'实际记录':'日程规划'}${small(time(worked(rows)))}</div>`+
-  (rows.map(x=>`<div class="slot ${actualCol?'real':''}">${block('edit:'+x.id,x.title,join(timed(x),x.type==='实际'||x.type==='计划'?'':x.type,nameOf(x)))}${!actualCol&&x.from&&!a.some(y=>y.planned===x.id)?b('copy:'+x.id,'记为实际','textBtn'):''}</div>`).join('')||`<div class="slot muted">${actualCol?'还没有实际记录':'还没有日程'}</div>`)+b('new:event:'+(actualCol?'实际':'计划'),ic('plus',16)+(actualCol?'记录时间':'添加安排'),'textBtn')+'</div>'
+  (rows.map(x=>`<div class="slot ${actualCol?'real':''}">${block('edit:'+x.id,x.title,join(timed(x),x.kind==='action'?'打卡':x.type==='实际'||x.type==='计划'?'':x.type,nameOf(x)))}${!actualCol&&x.from&&!a.some(y=>y.planned===x.id)?b('copy:'+x.id,'记为实际','textBtn'):''}</div>`).join('')||`<div class="slot muted">${actualCol?'还没有实际记录':'还没有日程'}</div>`)+b('new:event:'+(actualCol?'实际':'计划'),ic('plus',16)+(actualCol?'记录时间':'添加安排'),'textBtn')+'</div>'
  };
  return card('日程时间轴',grid(line(false)+line(true),'pair timeline'),plus('new:event','添加日程'),'clock')
 }
@@ -467,6 +476,7 @@ function writable(kind,id,date,labels){
 }
 const habitRow=(x,d=day)=>{
  let count=hot(x,d).length;
+ if(x.enabled==='停用')return row(block('habit:'+x.id,x.title,join(nameOf(x),'已停用')),b('edit:'+x.id,'设置','soft'));
  return row(b('record:'+x.id,ic(count?'tick':'plus',17),'circle habit '+(count?'done':''),'记录 '+x.title)+block('habit:'+x.id,x.title,join(nameOf(x),x.cycle+x.target+' 次',x.enabled==='停用'?'已停用':''))+(count?b('history:'+x.id,count+' 次','tag'):b('record:'+x.id,'打卡','soft')))
 };
 function projectCard(){
@@ -507,7 +517,7 @@ function projectPage(){
  let t=tasks(p.id),done=t.filter(x=>x.done),a=work().filter(x=>x.project===p.id),h=all('habit').filter(x=>x.project===p.id),n=progress(p),stages=uniq([...(p.stages||'').split('\n'),...t.map(x=>x.stage)]),enabled=p.status==='进行中';
  let actions=(enabled?['已暂停','已完成','已取消','已归档']:['进行中',...(p.status==='已归档'?[]:['已归档'])]).map(s=>b(`state:${p.id}:${s}`,s==='进行中'?'恢复':s.slice(1),'plain')).join('');
  return card(p.title,small(join(title(p.area),p.date,p.end?'至 '+p.end:'',p.origin?'灵感于 '+p.origin:''))+notes(p.detail)+notes(p.goal?'目标 · '+p.goal:'')+row(`<b>${n}%</b>`+small(join(p.stage,`任务 ${done.length} / ${t.length}`)))+bar(n)+meter([['推进打卡',a.filter(x=>x.kind==='action'&&passes(x)).length+' 次'],['推进天数',uniq(a.map(x=>x.date)).length],['累计投入',time(worked(a))]])+`<div class="tools wrapbtn">${actions}</div>`,tag(p.status)+edit(p.id))+
- grid(col(card('接着上次做',notes(p.where||'还没有进度描述')+notes(p.next?'下一步 · '+p.next:'')+(p.next?b('nextTask:'+p.id,ic('plus',16)+'加入待办','textBtn'):'')+stages.map(s=>{let ts=t.filter(x=>x.stage===s);return row(`<span>${e(s)}</span>`,small(`${ts.filter(x=>x.done).length}/${ts.length}`)+plus('stageTask:'+p.id+':'+stages.indexOf(s),'添加阶段任务'))}).join(''),edit(p.id))+card('未完成',t.filter(x=>!x.done).map(x=>taskRow(x,true)).join('')||empty('没有待办'),plus('new:task','新任务'))+card('已完成',done.map(x=>taskRow(x,true)).join('')||empty('还没有完成的任务')))+col(card('项目打卡',notes(p.rule)+h.map(x=>habitRow(x)).join('')+b('move:'+p.id,ic('plus')+'自由记录一次推进','textBtn'),plus('new:habit:project','新规则'))+card('项目节点',listing(all('event').filter(x=>x.project===p.id&&!actual(x)).sort(byDate)),plus('new:event:项目节点','新节点'))))+card('历史行动',historyList(a),small('项目打卡和实际日程的时长相加，同一时段只填一次'))
+ grid(col(card('接着上次做',notes(p.where||'还没有进度描述')+notes(p.next?'下一步 · '+p.next:'')+(p.next?b('nextTask:'+p.id,ic('plus',16)+'加入待办','textBtn'):'')+stages.map(s=>{let ts=t.filter(x=>x.stage===s);return row(`<span>${e(s)}</span>`,small(`${ts.filter(x=>x.done).length}/${ts.length}`)+plus('stageTask:'+p.id+':'+stages.indexOf(s),'添加阶段任务'))}).join(''),edit(p.id))+card('未完成',t.filter(x=>!x.done).map(x=>taskRow(x,true)).join('')||empty('没有待办'),plus('new:task','新任务'))+card('已完成',done.map(x=>taskRow(x,true)).join('')||empty('还没有完成的任务')))+col(card('项目打卡',notes(p.rule)+h.map(x=>habitRow(x)).join('')+b('move:'+p.id,ic('plus')+'自由记录一次推进','textBtn'),plus('new:habit:project','新规则'))+card('项目节点',listing(all('event').filter(x=>x.project===p.id&&!actual(x)).sort(byDate)),plus('new:event:项目节点','新节点'))))+card('历史行动',historyList(a),small('打卡填写起止时间后同步到实际日程，只计一次'))
 }
 function calendar(){
  let from=monday(start(day)),last=add(stepM(day,1),-1),days=span(from,add(monday(last),6));
@@ -545,13 +555,13 @@ function habitPage(){
   let r=range(day,({'每天':'day','每周':'week','每月':'month','每年':'year'})[x.cycle]),n=between(hits(x.id).filter(passes),r).length;
   return `<div class="proj">${habitRow(x)}${row(small(join(x.standard,x.minimum?'至少 '+x.minimum+x.unit:'')),small(n+' / '+x.target)+edit(x.id))}${bar(pct(n,+x.target))}</div>`
  }).join('')||empty('还没有打卡规则','new:habit','新建规则');
- return (h?card(h.title,notes(h.standard)+small(join(nameOf(h),h.cycle+h.target+' 次','单位 '+h.unit,h.enabled)),edit(h.id)+primary('record:'+h.id,'补记')):strip([['','全部'],['项目打卡','项目打卡'],['非项目打卡','生活打卡']])+card('打卡项目',ruleList))+
+ return (h?card(h.title,notes(h.standard)+small(join(nameOf(h),h.cycle+h.target+' 次','单位 '+h.unit,h.enabled)),edit(h.id)+(h.enabled==='停用'?'':primary('record:'+h.id,'补记'))):strip([['','全部'],['项目打卡','项目打卡'],['非项目打卡','生活打卡']])+card('打卡项目',ruleList))+
  card('打卡统计',periodNav()+meter([['有效次数',part.length],['有记录的日子',uniq(part.map(x=>x.date)).length],['投入时间',time(worked(part))],...(h?uniq(part.map(x=>x.unit)).map(u=>['合计 · '+u,+sum(part.filter(x=>x.unit===u),x=>x.amount).toFixed(3)]):[])])+small('截至所选日期，累计有效打卡 '+valid.length+' 次'))+
  grid(card('月度热力图',calendarHeat(good),small(month(day)))+card('过去 12 个月',trend(good)))+card('打卡明细',historyList(scopeRows(a).sort(byDate)))
 }
 const goals=()=>all('goal').filter(x=>x.date===month(day));
 function review(k){
- let weekly=k==='week',r=range(day,k),a=between(work(),r),t=dated('task',r),ev=dated('event',r),h=a.filter(x=>x.kind==='action'&&passes(x)),p=a.filter(x=>x.project),l=a.filter(x=>!x.project),id=k+'_'+r[0],ns=all('note').filter(x=>x.state==='inbox'&&x.date<=r[1]).sort(byDate),g=goals();
+ let weekly=k==='week',r=range(day,k),a=between(work(),r),t=dated('task',r),ev=dated('event',r).concat(a.filter(x=>x.kind==='action'&&actual(x)).map(x=>({...x,title:actionName(x),type:'实际'}))),h=a.filter(x=>x.kind==='action'&&passes(x)),p=a.filter(x=>x.project),l=a.filter(x=>!x.project),id=k+'_'+r[0],ns=all('note').filter(x=>x.state==='inbox'&&x.date<=r[1]).sort(byDate),g=goals();
  let summary=card(weekly?'本周回顾':'本月回顾',meter([['排定任务已完成',t.filter(x=>x.done).length+' / '+t.length],['项目打卡',h.filter(x=>x.project).length+' 次'],['生活打卡',h.filter(x=>!x.project).length+' 次'],['实际用时',time(worked(ev.filter(actual)))]])+small(join(r.join(' 至 '),'计划 '+time(worked(ev.filter(x=>!actual(x)))),'每日记录 '+dated('journal',r).filter(x=>x.text).length+' 篇')),'','book');
  let pc=card('项目推进',projects().filter(x=>p.some(y=>y.project===x.id)||(x.date<=r[1]&&(!x.end||x.end>=r[0]))).map(x=>{
   let w=p.filter(y=>y.project===x.id),done=tasks(x.id).filter(t=>t.done&&t.completed<=r[1]).length;return row(block('project:'+x.id,x.title,join('期内完成 '+w.filter(y=>y.kind==='task').length+' 项','打卡 '+w.filter(y=>y.kind==='action'&&passes(y)).length+' 次',time(worked(w)))),small('截至期末完成 '+done+' 项'))
@@ -615,8 +625,9 @@ function choose(kind,extra){
  if(kind==='task')def.type=def.project?'项目推进':'其他';
  if(kind==='habit'){def.scope=extra==='project'||def.project||(!extra&&filter==='项目打卡')?'项目打卡':'非项目打卡';if(def.project){def.title=title(focus);def.standard=get(focus).rule}}
  if(kind==='event')def.type=extra||'计划';
- if(kind==='note'&&page==='park')def.state='park';
+ if(kind==='note'&&page==='park'){def.state='park';def.category=sub}
  if(kind==='action'&&page==='habit')def.habit=focus;
+ if(kind==='action'&&!all('habit').length&&!projects().length){modal('选择打卡方式',notes('设置生活打卡，或为项目记下行动。')+row(primary('new:habit:life','生活打卡'),primary('new:project','新建项目')));return}
  form(kind,null,def)
 }
 function settings(){
@@ -634,7 +645,7 @@ function backup(){
 function parseBackup(file){
  const ids=new Set();if(file.format!=='my-life-planner/1'||!Array.isArray(file.records))throw Error('这不是有效的手账备份');
  for(let x of file.records){
-  if(!x||!Object.hasOwn(kinds,x.kind)||!/^[a-zA-Z0-9_-]{1,90}$/.test(x.id)||ids.has(x.id)||Object.entries(x).some(([k,v])=>!(/^[a-zA-Z][\w]*$/.test(k))||!['string','number','boolean'].includes(typeof v))||x.deleted||typeof x.date!=='string'||!(x.kind==='goal'?/^\d{4}-\d{2}$/:/^\d{4}-\d{2}-\d{2}$/).test(x.date))throw Error('备份格式不完整，原记录保持不变');
+  if(!x||typeof x.id!=='string'||!Object.hasOwn(kinds,x.kind)||!/^[a-zA-Z0-9_-]{1,90}$/.test(x.id)||ids.has(x.id)||Object.entries(x).some(([k,v])=>!(/^[a-zA-Z][\w]*$/.test(k))||!['string','number','boolean'].includes(typeof v))||x.deleted||typeof x.date!=='string'||!(x.kind==='goal'?/^\d{4}-\d{2}$/:/^\d{4}-\d{2}-\d{2}$/).test(x.date))throw Error('备份格式不完整，原记录保持不变');
   ids.add(x.id)
  }
  return file.records.concat(all().filter(x=>!ids.has(x.id)).map(x=>({id:x.id,deleted:true})))
@@ -647,12 +658,12 @@ async function restoreFile(file){
 async function act(action){
  let [a,id,s]=action.split(':'),x=get(id);
  if(a==='menu'){document.body.classList.toggle('menuOpen');return}
- if(a==='close'){close();return}
- if(a==='settings'){if(!flushing&&Object.keys(drafts).length)try{await flush()}catch{}settings();return}
+ if(a==='close'){restoreEdits=null;close();return}
+ if(a==='settings'){restoreEdits=null;if(!flushing&&Object.keys(drafts).length)try{await flush()}catch{}settings();return}
  if(a==='authmode'){let p=$('#pass');p.hidden=!p.hidden;$('#enter').textContent=p.hidden?'发送登录链接':'登录';$('[data-act=authmode]').textContent=p.hidden?'使用密码登录':'使用邮箱链接登录';return}
  if(a==='draft'){modal('待处理的草稿',Object.values(drafts).map(d=>notes(Object.keys(d.value).filter(k=>!['id','kind','created'].includes(k)).map(k=>d.value[k]).join('\n'))).join('')+small('请复制想保留的内容。放弃草稿后将重新同步云端。')+b('discard','放弃本页未同步草稿','danger'));return}
  if(a==='discard'){drafts={};storeDraft();await sync();close();render();return}
- if(a==='backup'){backup();return}
+ if(a==='backup'){await flush();if(!restoreEdits)await sync();backup();return}
  if(a==='sync'&&Object.keys(drafts).length===0){await sync();render();settings();tell('已同步');return}
  await flush();
  switch(a){
@@ -722,17 +733,17 @@ document.addEventListener('submit',ev=>{
   if(f.id==='editor')return submitForm(f);
   let data=Object.fromEntries(new FormData(f));
   if(f.id==='password'){await api('/auth/v1/user',{password:data.pwd},await access(),'PUT');close();tell('登录密码已保存');return}
-  if(f.id==='quick'&&data.title.trim())return save([{id:uuid(),kind:'task',title:data.title.trim(),created:Date.now(),date:day,type:'其他',done:false}],'已添加到 '+day);
+  if(f.id==='quick'&&data.title.trim()){if(page==='task')filter=query=sub='';return save([{id:uuid(),kind:'task',title:data.title.trim(),created:Date.now(),date:day,type:'其他',done:false}],'已添加到 '+day)}
   if(f.id==='search'){query=data.q.trim();sub=data.sub||'';render()}
  })
 });
 $('dialog').addEventListener('cancel',ev=>{ev.preventDefault();close()});
 async function poll(){
  if(!ready||busy||clicked||document.hidden||$('dialog').open||document.activeElement.matches('input,textarea,select')||$('#quick input')?.value)return;
- let n=now(),changed=n!==today;if(day===today)day=n;today=n;
+ let n=now(),changed=n!==today;if(day===today)day=n;today=n;if(changed)render();
  try{
   if(Object.keys(drafts).length)await flush();
-  let count=await sync();if((count||changed)&&!$('dialog').open&&!document.activeElement.matches('input,textarea,select'))render()
+  let count=await sync();if((count||changed)&&!$('dialog').open&&!document.activeElement.matches('input,textarea,select')&&!$('#quick input')?.value)render()
  }catch(err){status('未同步 · 点击重试')}
 }
 setInterval(poll,30000);
