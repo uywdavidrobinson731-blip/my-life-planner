@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'), js=html.split('<script>')[1].split('</script>')[0];
 assert.ok(html.includes(crypto.createHash('sha256').update(js).digest('base64')));
 const local=new Map(),dom={}, el=q=>dom[q]??={append(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},classList:{remove(){},toggle(){}},matches(){return false}};
-const ctx={assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
+const ctx={FormData:class extends Map {constructor(){super()}getAll(){return []}},URL,assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
 const init=js.split("let clicked=false;")[0];
 vm.runInNewContext(init+ `
 (async()=>{
@@ -30,6 +30,18 @@ const examples=[
 const make=([kind,extra])=>({id:kind,kind,date:day,title:'<img src=q onerror=x>',...extra});
 for(const def of examples){let x=normalize(make(def));await save([x]);ok(get(x.id).kind,x.kind);if(!['week','month','journal'].includes(x.kind))ok(fields(x).length>10,true)}
 renderAll();
+const old=get('project');
+let linked=normalize({...old,website:'https://example.org/study?part=2&lesson=3',progress:''});
+ok(projectUrl(linked.website),'https://example.org/study?part=2&lesson=3');
+ok(projectUrl('javascript:alert(1)'),'');ok(projectUrl('https://secret@example.org'),'');ok(projectUrl('file:///home'),'');
+ok(projectLink({...old,website:'data:text/html,X'}),'');
+ok(projectLink(linked).includes('noopener noreferrer'),true);
+ok(projectLink(linked).includes('part=2&amp;lesson=3'),true);
+ok(projectLink(linked).includes('<img'),false);
+ok(externalProgress({...linked,id:'new'}),true);ok(externalProgress(linked),false);
+await save([linked]);ok(projectCard().includes('打开网站'),true);ok(projectList([linked]).includes('打开网站'),true);
+focus='project';ok(projectPage().includes('打开网站'),true);focus='';
+ok(fields(linked).includes('name="website"'),true);await save([old]);
 for(let k of ['area','project','habit']){page=focus=k;render();ok($('#shell').innerHTML.includes('<img src=q'),false)}
 focus='';page='daily';ok(worked(work()),70);ok(area(get('action')),'area');
 await act('toggle:task');ok(progress(get('project')),100);ok(work().length,3);ok(eventsOn('2027-01-02').length,1);
@@ -45,6 +57,37 @@ ok(range('2027-01-01','week')[0],'2026-12-28');ok(range('2027-01-01','week')[1],
 ok(range('2026-12-31','year')[0],'2026-01-01');ok(range('2026-12-31','year')[1],'2026-12-31');
 ok(get('goal').date,month(day));ok(goals().length,1);
 ok(uniq([1,1,2]).length,2);ok(pct(1,4),25);
+
+page='daily';focus='';await save([{...get('goal'),vision:'vision'}, {...prefs(),cinema:'area',links:'series,cinema,note'}]);
+ok(leisureId(),'area');
+ok(shortcutBar().includes('my-watchlist/#movies'),true);ok(shortcutBar().includes('随手记账'),false);
+ok(shortcutBar().includes('我的剧集'),true);ok(shortcutBar().includes('我的电影'),true);
+await save(bindGoals('project',['goal']));ok(linkedGoals(old).length,1);ok(linkedProjects(get('goal'))[0].id,'project');
+ok(erase(old).find(x=>x.id==='goal').projectIds,'');
+ok(erase(get('vision')).find(x=>x.id==='goal').vision,'');
+await act('goal:goal');ok(focus,'goal');ok($('#shell').innerHTML.includes('project:project'),true);
+await act('project:project');ok($('#shell').innerHTML.includes('goal:goal'),true);
+await act('backpage');ok(page,'goal');ok(focus,'goal');
+await act('vision:vision');ok($('#shell').innerHTML.includes('goal:goal'),true);
+await act('area:area');ok($('#shell').innerHTML.includes('观剧观影'),true);
+await act('cinema');ok(filter,'@screen');ok(page,'log');ok($('#shell').innerHTML.includes('我的电影'),true);
+const w={date:day,id:'view',title:'Sample',kind:'log',media:'剧集',area:'area',number:3,minutes:120};await save([w]);
+ok(review('week').includes('3 集'),true);ok(review('month').includes('2 小时'),true);ok(viewReview(range('2027-01-10','week')),'');
+ok(fields(w).includes('观看日期'),true);ok(watchStats(range(day,'month')).includes('3 集'),true);
+let pack={format:'my-life-planner/1',records:all()};ok(parseBackup(pack).length,17);
+await save(erase(w));await save(erase(prefs()));await save(bindGoals('project',[]));
+ok(linkedGoals(old).length,0);page='daily';filter='';focus='';
+const trial={id:'linked',kind:'action',date:day,project:'project',forTask:'task',from:'14:00',to:'16:00',title:'test',amount:1,valid:'符合'};
+const prepare=()=>{formState={x:trial,source:''}};
+prepare();await submitForm({});ok(get('task').done,true);ok(progress(old),100);ok(worked(work()),190);ok(worked(eventsOn(day).filter(actual)),165);ok(on(work()).filter(x=>x.kind==='action').length,2);
+ok(linksFor(get('linked')).includes('edit:task'),true);ok(taskRow(get('task')).includes('edit:linked'),true);
+await save(erase(get('linked')));ok(get('task').done,false);ok(worked(work()),70);ok(progress(old),0);
+await act('toggle:task');prepare();await submitForm({});await save(erase(get('linked')));ok(get('task').done,true);await act('toggle:task');
+ok(get('task').done,false);
+await act('guide');ok($('dialog').innerHTML.includes('周末'),true);close();
+await act('customize');ok($('dialog').innerHTML.includes('随手记账'),true);close();
+for(const k in pages){page=k;focus='';ok(!helpLine().includes('undefined'),true)}
+page='daily';
 
 let data=JSON.parse(JSON.stringify({format:'my-life-planner/1',records:all()}));ok(parseBackup(data).length,15);
 let fail=false;try{parseBackup({format:data.format,records:[{id:'bad'}]})}catch{fail=true}ok(fail,true);
