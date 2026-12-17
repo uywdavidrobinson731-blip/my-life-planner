@@ -346,6 +346,9 @@ a:focus-visible,.jump:focus-visible,.path:focus-visible{outline:2px solid #ba6c8
  .card{padding:12px}.ticket:before,.ticket:after{display:none}
 }
 
+@media(max-width:720px){
+ .metrics:has(>div:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style></head>
 <body><div id="shell"><main class="welcome">正在打开手账…</main></div><dialog></dialog><div hidden id="toast" role="status"></div>
 <script>
