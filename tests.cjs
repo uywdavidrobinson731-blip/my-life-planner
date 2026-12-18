@@ -271,6 +271,77 @@ ok(timeOffer({kind:'log',media:'电影'}).includes('带入'),true);ok(timeOffer(
 visit.at-=86400000;renderVisit();ok(visit,null);ok($('#visit').hidden,true);
 renderAll();
 
+
+// Test real page entry points and the steps between them, including data reloaded from the mock server.
+await act('nav:daily');homeExpanded=false;shownProject='';
+const beforeClose=diary();
+ok(beforeClose.includes('今日重点'),true);
+ok(beforeClose.includes('data-act="planTask:'),false);
+ok(beforeClose.indexOf('class="openBook"')<beforeClose.indexOf('class="ribbon"'),true);
+ok(beforeClose.includes('data-act="taskDetails"'),true);
+ok(beforeClose.includes('name="must"'),true);
+ok(beforeClose.includes('完成并记用时'),true);
+ok(beforeClose.includes('data-paper="diary"'),true);
+ok(beforeClose.includes('data-paper="diary" open'),false);
+ok(beforeClose.includes('data-paper="schedule"'),true);
+ok(beforeClose.includes('data-paper="notes"'),true);
+ok(beforeClose.includes('data-paper="life"'),true);
+ok(beforeClose.includes('data-paper="habits"'),true);
+ok(beforeClose.includes('data-act="move:pR"'),true);
+ok(beforeClose.includes('历史记录'),true);
+await save([{...homeProject,id:'extraProject',title:'another',next:'next action'},
+ {id:'appointmentX',kind:'event',type:'固定日程',date:day,from:'09:00',to:'09:45',title:'meeting',project:'pR'},
+ {id:'limitX',kind:'event',type:'DDL',date:day,title:'submit'},
+ {id:'plainX',kind:'task',date:day,title:'ordinary',type:'其他'}]);
+ok(continued().includes('切换正在推进的项目'),true);ok(continued().includes('move:pR'),true);
+ok(pickedTaskProject(),'');shownProject='pPause';ok(pickedTaskProject(),'');shownProject='extraProject';ok(pickedTaskProject(),'extraProject');ok(continued().includes('move:extraProject'),true);ok(continued().includes('next action'),true);shownProject='';
+ok(fixedRow().includes('09:00'),true);ok(fixedRow().includes('submit'),true);
+ok(dailyTasks().includes('展开全部待办'),true);ok(dailyTasks().includes('edit:plainX'),false);
+await act('expandTasks');ok(diary().includes('edit:plainX'),true);ok(homeExpanded,true);
+await act('expandTasks');ok(homeExpanded,false);
+await act('readDay:'+dec30);ok(openPapers.has('diary'),true);ok(journalCard().includes('返回日记'),false);
+await act('nav:daily');ok(day,today);
+await act('resume');ok($('dialog').innerHTML.includes('defer:other'),true);ok($('dialog').innerHTML.includes('setAside:other'),true);
+await act('defer:other');ok($('dialog').innerHTML.includes('2027-01-01'),true);ok(get('other').date,dec30);
+await bringTo(get('other'),jan1);ok(get('other').date,jan1);
+await save([{...get('other'),date:dec30}]);await act('setAside:other');
+ok(tasks().some(t=>t.id==='other'),false);ok(get('other').skipped,true);ok(get('other').done,false);
+ok(oldTasks().some(t=>t.id==='other'),false);ok(review('week').includes('edit:other'),false);
+rows=new Map();versions=new Map();rev=0;await sync();
+await act('nav:task');ok(listPage().includes('已放下'),true);await act('filter:aside');ok(listPage().includes('bring:other'),true);
+await act('bring:other');ok(day,today);ok(get('other').skipped,false);ok(get('other').done,false);ok(get('other').date,today);
+ok(get('paused').date,dec30);
+const originalAction={kind:'action',id:'fromPlan',planned:'appointmentX',project:'pR',date:today,amount:1};
+ok(pendingChoices(originalAction).includes('selected'),true);
+formState={x:originalAction,source:''};
+await submitForm({fields:{completeTask:'selected',title:'actual action',from:'09:01',to:'09:46'},elements:{namedItem(){return {required:false}}}});
+ok(get('selected').done,true);ok(get('fromPlan').planned,'appointmentX');
+ok(impactRows(get('fromPlan')).includes('待办已完成'),true);
+ok($('#toast').innerHTML.includes('累计 0 分钟 → 45 分钟'),true);
+ok($('#toast').innerHTML.includes('有效打卡'),true);
+ok($('#toast').innerHTML.includes('实际日程'),true);
+ok(diary().includes('impact:fromPlan'),true);
+ok(planCard(get('appointmentX'),false,[]).includes('实际记录'),true);
+ok(worked(work().filter(t=>t.project==='pR')),45);
+await act('impact:fromPlan');ok($('dialog').innerHTML.includes('这次记录的关联'),true);ok($('dialog').innerHTML.includes('累计 45 分钟'),true);
+await save([{...get('fromPlan'),to:'09:27',minutes:26}]);ok(impactRows(get('fromPlan')).includes('累计 26 分钟'),true);
+await save(erase(get('fromPlan')));ok(get('selected').done,false);ok(diary().includes('impact:fromPlan'),false);
+const rawNote={date:oct31,kind:'note',title:'<capture>',id:'rawN',state:'inbox',color:'2'};
+await save([rawNote]);await act('collect:rawN');ok(get('rawN').state,'park');ok(get('rawN').date,oct31);
+ok($('#toast').innerHTML.includes('park:rawN:inbox'),true);await act('park:rawN:archive');
+ok(sticky(get('rawN')).includes('放回停车场'),true);await act('parked:rawN');ok(filter,'archive');
+await act('park:rawN:park');await act('park:rawN:inbox');
+formState={source:'rawN',x:{kind:'task',date:jan1,id:'fromNote',title:'<capture>',type:'其他'}};
+await submitForm({});
+ok(get('fromNote').origin,oct31);ok(get('fromNote').date,jan1);
+ok($('#toast').innerHTML.includes('dated:task:'+jan1),true);ok(sticky(get('rawN')).includes('待办 · '+jan1),true);
+ok(sticky(get('rawN')).includes('<capture>'),false);
+await act('dated:task:'+jan1);ok(listPage().includes('edit:fromNote'),true);ok(listPage().includes('原始便签'),true);
+await save(erase(get('fromNote')));ok(get('rawN').state,'inbox');
+ok(fields({kind:'log'}).includes('分类和生活方向（选填）'),true);
+ok(fields({kind:'action',project:'pR'}).includes('打卡规则、数量和备注'),true);
+await act('nav:daily');renderAll();
+
 console.log(count+' assertions passed');
 })()`,ctx).catch(err=>{console.error(err);process.exitCode=1})
 

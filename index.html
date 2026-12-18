@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff8f8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-vKHBMuxLfiFTUaIQgWU9pz7WeuXckXHjQNS+K3IcSWU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://sinoqkdedkvfrounvrzo.supabase.co; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-jQAw+Cs6+ktugSzjp60EI1FRZM24SFL9hlT0yR4NQfE='; base-uri 'none'; form-action 'none'">
 <title>My Life Planner · 我的手账</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ac526d'/%3E%3Cpath d='M20 31V14Q13 9 6 12V28Q13 25 20 31Q27 25 34 28V12Q27 9 20 14' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -455,6 +455,124 @@ body:has(dialog[open],#toast:not([hidden])) #visit{display:none}
  #visit{right:4vw;bottom:15px}
 }
 
+
+/* Today opens on one working spread. Other records keep their own tab. */
+header:has(.land){min-height:138px;padding:18px 0 56px}
+header:has(.land) .dateSwitch{bottom:10px}
+header:has(.land) .eyebrow{margin-bottom:3px}
+.content:has(.openBook){gap:13px}
+.content:has(.openBook) .weekstrip{padding:4px 9px;margin-top:4px}
+.content:has(.openBook) .weekstrip button:not(.icon){padding:5px 0 4px;flex-direction:row;gap:6px}
+.content:has(.openBook) .weekstrip i{margin:0}
+.openBook{min-width:0;background:linear-gradient(101deg,#fffdfa,#fffefd 54%,#fffafa);border-radius:16px;border:1px solid #efd9dc;box-shadow:inset 4px 0 #edbfcd,0 6px 22px #8d456509;overflow-wrap:anywhere;padding:0 23px 17px}
+.pageTop,.lineAppointment,.workTitle,.workActions,.workPoint,.oldItem,.oldItem>div,.edge,.effectLine{display:flex;align-items:center;gap:9px;min-width:0}
+.pageTop{justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;color:#924561;margin:0 0 11px;font:600 1.26rem/1.4 var(--serif);letter-spacing:.08em}
+.pageTop:before{content:'';width:9px;height:9px;border-radius:2px;transform:rotate(45deg);background:#cf7894}
+.pageTop span{flex:1}
+.pageTop .resumeBtn{font-family:system-ui;font-size:.85rem}
+.spread{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:24px}
+.spread .head{min-height:30px;margin-bottom:2px;gap:5px;flex-wrap:wrap}
+.spread h2{font-size:1.09rem}
+.spread .head .tools{margin-left:auto}
+.deskTasks .row{padding:4px 0}
+.deskTasks .block strong{font-size:1rem}
+.deskTasks .block small:empty{display:none}
+.deskTasks .paths{margin-bottom:4px}
+.deskTasks .unfold{display:flex;margin:1px 0 4px;font-size:.82rem}
+.deskTasks .quick{padding:1px 5px 1px 10px;margin-top:6px;background:#fffaf8}
+.deskTasks .quick input{padding:6px}
+.fixedRow{margin-top:12px;padding:10px 0 0;border-top:1px dashed #eacbd4}
+.lineAppointment{width:100%;justify-content:flex-start;text-align:left;padding:5px 3px;color:var(--rose);gap:14px}
+.lineAppointment span{min-width:3rem;font-variant-numeric:tabular-nums;font-size:.9rem}
+.lineAppointment strong{color:var(--ink);font-size:.95rem;font-weight:500}
+.later summary{color:var(--rose);font-size:.86rem}
+.continue{border-left:1px dashed #eacbd4;padding-left:24px;min-width:0}
+.workTitle{padding:8px 0 10px;justify-content:space-between}
+.workTitle select,.workName{font:600 1.14rem/1.55 var(--serif);color:#763f54;text-align:left;min-width:0}
+.workName{padding:2px}
+.workTitle select{margin:0;flex:1;padding:6px 9px;background:#fffbfa;border-color:#efdee4;text-overflow:ellipsis}
+.workTitle .projectLink{font-size:.8rem;padding:6px 8px}
+.workPoint{min-height:38px;border-bottom:1px solid #f0e5e3;align-items:baseline;gap:12px;padding:5px 0}
+.workPoint>span{font-size:.84rem;color:#9e6476;flex:0 0 3.2rem}
+.workPoint>div{font-size:.91rem;min-width:0}
+.paperLink{padding:3px 1px;text-align:left;justify-content:flex-start;font-size:.94rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.workActions{flex-wrap:wrap;margin-top:16px;gap:6px 14px}
+.workActions .primary{padding:8px 14px}
+.littleChecks .row{padding-bottom:0}
+.content:has(.openBook) .ribbon{margin:0;border:none;background:none;padding:0;gap:5px 10px}
+.content:has(.openBook) .ribbon .jump{background:#fcedf1;font-size:.85rem}
+.littlePages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.paperTab{border-radius:13px;background:#fffdfc;border:1px solid #f0dee3;position:relative;min-width:0;overflow-wrap:anywhere}
+.paperTab:has(details[open]){grid-column:1/-1}
+.paperTab summary{display:flex;align-items:center;list-style:none;gap:9px;color:#994962;min-height:53px;padding:10px 96px 10px 15px;margin:0}
+.paperTab summary::-webkit-details-marker{display:none}
+.paperTab summary strong{font-size:.97rem;white-space:nowrap;color:#62444c;font-weight:550}
+.paperTab summary small{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:400}
+.paperTab summary svg:last-child{transition:transform .2s}
+.paperTab details[open] summary svg:last-child{transform:rotate(90deg)}
+.paperTab .insideTab{margin:0 15px 14px;min-width:0}
+.paperTab .edge{position:absolute;height:53px;right:12px;top:0}
+.edge button{font-size:.82rem}
+.paperTab:has([data-paper=notes]){background:linear-gradient(115deg,#fffcf3,#fff7e6)}
+.paperTab:has([data-paper=diary]){background:linear-gradient(90deg,#fff8f1,#fffefe)}
+.insideTab .paper{padding:8px 15px;border-radius:9px}
+.turnPage .paths{justify-content:center;margin-top:3px}
+.optionsFold{margin:10px 0;color:var(--ink)}
+.optionsFold summary{font-size:.9rem;color:var(--rose);padding:8px 0;margin-bottom:6px}
+.optionsFold>div{display:grid;gap:10px}
+#toast.receipt{max-height:70vh;overflow:auto}
+.effectList{margin:8px 0 5px;display:grid;min-width:0}
+.effectLine{display:flex;justify-content:flex-start;width:100%;font-size:.86rem;line-height:1.4;padding:8px 1px;color:#63434d;text-align:left;gap:6px;overflow-wrap:anywhere}
+.effectLine+.effectLine{border-top:1px solid #f5e6eb}
+.effectLine svg{color:#a95470}
+.effectLine span{flex:1}
+.effectLine strong{font-weight:500;max-width:58%;text-align:right;color:#8d435b}
+.oldItem{flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.oldItem .block{min-width:125px}
+.oldItem>div{flex-wrap:wrap}
+@media(max-width:1100px){.spread{gap:15px}.continue{padding-left:15px}.openBook{padding:0 16px 15px}}
+@media(max-width:720px){
+ header:has(.land){min-height:123px;padding:10px 0 56px}
+ header:has(.land) .land{max-height:92px}
+ .content:has(.openBook){gap:10px}
+ .content:has(.openBook) .weekstrip{padding:5px 2px;gap:0}
+ .content:has(.openBook) .weekstrip button:not(.icon){flex-direction:column;gap:0;padding:2px 0 3px}
+ .weekstrip span{font-size:.74rem}
+ .weekstrip strong{font-size:1.1rem}
+ .openBook{padding:0 14px 14px}
+ .pageTop{padding:7px 0;margin-bottom:4px;font-size:1.1rem}
+ .pageTop .resumeBtn{padding:6px 11px;font-size:.84rem}
+ .spread,.littlePages{grid-template-columns:minmax(0,1fr);gap:9px}
+ .continue{border-left:none;border-top:1px dashed #eacbd4;padding:7px 0 0}
+ .spread .head h2{font-size:1.01rem}
+ .deskTasks .row{padding:2px 0}
+ .deskTasks .quick{margin-top:2px}
+ .fixedRow{margin-top:8px;padding:6px 0 0}
+ .lineAppointment{padding:1px 2px;min-height:32px}
+ .workTitle{padding:0 0 3px}
+ .workName,.workTitle select{font-size:1.04rem}
+ .workPoint{min-height:32px;padding:3px 0;gap:5px}
+ .workActions{margin-top:9px}
+ .workPoint .paperLink{font-size:.88rem}
+ .content:has(.openBook) .ribbon{display:flex;flex-wrap:nowrap;gap:6px;overflow:auto;scrollbar-width:thin;padding-bottom:3px}
+ .content:has(.openBook) .ribbon .jump{flex:none;padding:7px 10px}
+ .ribbon .icon{margin-left:auto}
+ .paperTab summary{padding-right:88px;padding-left:11px;gap:6px}
+ .paperTab .edge{right:8px}
+ .effectLine{font-size:.82rem}
+ .effectLine strong{max-width:53%}
+ .effectLine span{min-width:0}
+}
+@media(max-width:350px){header:has(.land){min-height:160px}header:has(.land) .land{width:50%}}
+
+
+.quick .urgentCheck{display:inline-flex;align-items:center;gap:4px;margin:0;white-space:nowrap;font-size:.82rem;color:#93526a;cursor:pointer}
+.quick .urgentCheck input{accent-color:#a64f6b;flex:none;margin:0;width:16px;height:16px;padding:0}
+.quick .textBtn{white-space:nowrap;padding:5px 3px}
+.deskTasks .quick button{white-space:nowrap;padding:6px 5px}
+.deskTasks .block strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:440px){.deskTasks .quick{gap:5px;padding-left:6px}.deskTasks .quick>svg{display:none}.deskTasks .quick button{font-size:.8rem;padding:6px 2px}.deskTasks .quick input[name=title]{font-size:16px;min-width:48px}}
+@media(max-width:350px){.deskTasks .quick{flex-wrap:wrap}.deskTasks .quick input[name=title]{flex-basis:85%}}
 </style></head>
 <body><div id="shell"><main class="welcome">正在打开手账…</main></div><dialog></dialog><div id="visit" hidden></div><div hidden id="toast" role="status"></div>
 <script>
@@ -466,8 +584,8 @@ const span=(a,b)=>{let r=[];for(let s=a;s<=b&&r.length<370;s=add(s,1))r.push(s);
 const uuid=()=>crypto.randomUUID(), byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||((b.created||0)-(a.created||0));
 let today=now(),day=today,page='daily',focus='',filter='',query='',period='month',sub='',sess=null,rows=new Map(),versions=new Map(),rev=0,ready=false,busy=false,formState=null,lastSync=0,noticeTimer,refreshing=null;
 const get=id=>rows.get(id), all=k=>[...rows.values()].filter(x=>!k||x.kind===k), on=(a,d=day)=>a.filter(x=>x.date===d), between=(a,[lo,hi])=>a.filter(x=>x.date>=lo&&x.date<=hi), title=id=>get(id)?.title||'', dirs=()=>all('area').sort((a,b)=>a.rank-b.rank), projects=()=>all('project'), area=x=>get(x.project)?.area||x.area||'', nameOf=x=>title(x.project)||title(area(x)), relevant=(x,k,s)=>x[k]===s, dated=(k,r)=>between(all(k),r).sort(byDate);
-const tasks=p=>all('task').filter(x=>!p||x.project===p), hits=h=>all('action').filter(x=>!h||x.habit===h), actionName=x=>x.title||title(x.habit)||x.ruleName||'打卡', actual=x=>(x.kind==='event'&&x.type==='实际')||(x.kind==='action'&&!!x.from&&!!x.to), work=()=>all().filter(x=>x.kind==='action'||actual(x)||(x.kind==='task'&&x.done)).map(x=>x.kind==='task'?{...x,date:x.completed||x.date}:x).sort(byDate), worked=a=>sum(a,x=>duration(x)), progress=p=>{let a=tasks(p.id);return p.status==='已完成'?100:a.length?pct(a.filter(x=>x.done).length,a.length):Number(p.progress||0)};
-const nav=[['日常',[['daily','今日手账','sun'],['task','待办清单','check'],['event','日程与记录','clock'],['habit','打卡','flower']]],['方向与计划',[['area','生活导航','compass'],['vision','我的理想','stars'],['goal','月目标','target'],['calendar','月计划','cal'],['project','我的项目','folder']]],['回顾与收藏',[['memories','日记回顾','book'],['week','周复盘','week'],['month','月复盘','moon'],['note','灵感便签','note'],['park','灵感停车场','bulb'],['money','记账','wallet'],['log','其他记录','book']]]], pages=Object.fromEntries(nav.flatMap(a=>a[1]).map(x=>[x[0],x]));
+const tasks=p=>all('task').filter(x=>!x.skipped&&(!p||x.project===p)), hits=h=>all('action').filter(x=>!h||x.habit===h), actionName=x=>x.title||title(x.habit)||x.ruleName||'打卡', actual=x=>(x.kind==='event'&&x.type==='实际')||(x.kind==='action'&&!!x.from&&!!x.to), work=()=>all().filter(x=>x.kind==='action'||actual(x)||(x.kind==='task'&&x.done)).map(x=>x.kind==='task'?{...x,date:x.completed||x.date}:x).sort(byDate), worked=a=>sum(a,x=>duration(x)), progress=p=>{let a=tasks(p.id);return p.status==='已完成'?100:a.length?pct(a.filter(x=>x.done).length,a.length):Number(p.progress||0)};
+const nav=[['日常',[['daily','今日手账','sun'],['task','待办清单','check'],['event','日程与记录','clock'],['habit','打卡','flower']]],['方向与计划',[['area','生活导航','compass'],['vision','我的理想','stars'],['goal','月目标','target'],['calendar','月计划','cal'],['project','我的项目','folder']]],['回顾与收藏',[['memories','日记回顾','book'],['week','周复盘','week'],['month','月复盘','moon'],['note','灵感便签','note'],['park','灵感停车场','bulb'],['money','记账','wallet'],['log','生活记录','book']]]], pages=Object.fromEntries(nav.flatMap(a=>a[1]).map(x=>[x[0],x]));
 const icons={
 sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
 clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
@@ -613,12 +731,12 @@ async function flush(){
 }
 async function pullDrafts(){if(Object.keys(drafts).length)try{await flush();render()}catch(err){tell(err.message)}}
 async function logout(){
- await flush();let token=sess?.access_token;sessionStorage.removeItem(SESSION);sessionStorage.removeItem(DRAFT);sess=null;ready=false;trail=[];rows.clear();versions.clear();rev=0;day=now();page='daily';focus=filter=sub=query='';close();signIn();
+ await flush();let token=sess?.access_token;sessionStorage.removeItem(SESSION);sessionStorage.removeItem(DRAFT);sess=null;ready=false;trail=[];homeDate=shownProject='';openPapers.clear();rows.clear();versions.clear();rev=0;day=now();page='daily';focus=filter=sub=query='';close();signIn();
  clearVisit();hideReceipt();if(token)try{await api('/auth/v1/logout?scope=local',null,token)}catch{tell('已清除本页会话，未能联系认证服务')}
 }
 
 
-const kinds={preferences:'入口设置',area:'生活方向',vision:'理想',goal:'月目标',project:'项目',task:'任务',event:'日程',habit:'打卡规则',action:'打卡记录',note:'灵感便签',money:'账目',log:'记录',board:'记录分类',journal:'每日记录',photo:'日记照片',week:'周复盘',month:'月复盘'};
+const kinds={preferences:'入口设置',area:'生活方向',vision:'理想',goal:'月目标',project:'项目',task:'待办',event:'日程',habit:'打卡规则',action:'打卡记录',note:'灵感便签',money:'账目',log:'记录',board:'记录分类',journal:'每日记录',photo:'日记照片',week:'周复盘',month:'月复盘'};
 const taskTypes=['必须完成','项目推进','生活维护','其他'],states=['进行中','已暂停','已完成','已取消','已归档'],goalStates=['未开始','进行中','部分实现','已实现','暂缓'],types=['固定日程','重要事项','DDL','项目节点','计划','实际'];
 
 Object.assign(icons,{film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4',tv:'M3 6h18v13H3zM8 3l4 3 4-3M8 22h8M10 10l5 2.5-5 2.5Z',guide:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17h.01',tune:'M4 7h5m4 0h7M4 17h9m4 0h3M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',chain:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'});
@@ -630,12 +748,12 @@ const bookTips={
  vision:['留给未来的自己','先写下理想的生活，再选择时间跨度与生活方向。点开理想可以为它建立一个月目标。','area','goal','month'],
  goal:['这个月想过得怎样？','把想要的生活状态写在这里。选择相关理想、项目，月底再填实现情况。具体日期和时间放在月计划里。','vision','calendar','month'],
  calendar:['把时间留给具体事情','点日期打开当天的手账。添加日程后会同步出现在每日页。项目起止日也会出现在这里。','daily','goal','event'],
- task:['写下可以完成的动作','直接输入可快速添加。点「新建任务」可选项目、类型和日期。圆圈用于完成，点任务名可编辑或改期。按住左侧六个点上下拖动排序，日期保持不变。','daily','project','event'],
+ task:['写下可以完成的动作','直接输入可快速添加。点「新建待办」可选项目、类型和日期。圆圈用于完成，点任务名可编辑或改期。按住左侧六个点上下拖动排序，日期保持不变。','daily','project','event'],
  event:['对照计划和实际','计划只表示安排。做完后点「记为实际」调整时间。若要算作项目打卡，选「记为推进」，同一次行动只需记一次。','calendar','daily','week'],
  project:['中断之后，从这里继续','点项目名看上次行动、当前阶段和下一步。可添加待办、安排时间，或记录一次推进。填写起止时间后自动出现在实际日程。','area','task','habit'],
  habit:['把行动累积起来','项目打卡归入项目，生活打卡直接归入生活方向。点击名称看统计。补记时修改日期。撤销时点开打卡明细。','daily','area','week'],
  note:['先收集，周末再决定','不用先分类。周复盘会带来还没整理的便签，转为任务或项目后仍能回到原来的日期。','daily','week','park'],
- park:['给暂时不做的想法留个位置','停放的想法可以一直留着。归档只会收起便签，可从「已归档」取出。','note','week','project'],
+ park:['给暂时不做的想法留个位置','停放的想法可以一直留着。不想经常看见的便签可收起归档，之后随时能放回停车场。','note','week','project'],
  week:['回看一周','先看项目以外的生活，点日期查当天记录，整理便签。写下感受和下周调整，文字会自动保存。','daily','note','month'],
  month:['从这个月走到下个月','点目标更新实现情况，再看理想和各方向积累。写下自己的感受后，可直接打开下月目标和月计划。','vision','goal','calendar'],
  money:['随手记一笔','填写金额、分类和日期。点击账目可修改，切换月度或年度看支出分类。','daily','month'],
@@ -650,7 +768,7 @@ function routeFor(x){return ['vision','area','goal','project','habit'].includes(
 const ref=(x,label)=>x&&x.id!==focus?shortcut(routeFor(x),label||x.title,pages[x.kind]?.[2]||'chain'):'';
 const onDate=d=>d?shortcut('open:'+d,d,'cal'):'';
 function linksFor(x,showDay=false){
- return paths([showDay&&onDate(dataDate(x)),ref(get(area(x))),ref(get(x.project)),ref(get(x.habit)),ref(get(x.vision)),x.kind==='goal'&&linkedProjects(x).map(p=>ref(p)).join(''),x.kind==='goal'&&shortcut('dated:month:'+dataDate(x),'当月复盘','moon'),ref(get(x.source),'原始便签'),ref(get(x.forTask),'相关待办'),ref(get(x.planned),'原计划')])
+ return paths([showDay&&onDate(dataDate(x)),ref(get(area(x))),ref(get(x.project)),ref(get(x.habit)),ref(get(x.vision)),x.kind==='action'&&shortcut('impact:'+x.id,'查看关联','chain'),x.kind==='goal'&&linkedProjects(x).map(p=>ref(p)).join(''),x.kind==='goal'&&shortcut('dated:month:'+dataDate(x),'当月复盘','moon'),ref(get(x.source),'原始便签'),ref(get(x.forTask),'相关待办'),ref(get(x.planned),'原计划')])
 }
 function linkedList(a,msg='还没有记录'){
  return a.map(x=>`<div class="item">${row(block(routeFor(x),x.title||(x.kind==='log'?x.detail:''),join(brief(x),x.type)),edit(x.id))}${x.kind==='log'&&!x.title?'':notes(x.detail)}${notes(x.result)}${linksFor(x,['event','log'].includes(x.kind))}${x.kind==='vision'?paths(all('goal').filter(g=>g.vision===x.id).map(g=>ref(g,g.date+' · '+g.title))):''}</div>`).join('')||empty(msg)
@@ -698,11 +816,11 @@ function helpLine(){
 }
 function guide(){
  const steps=[
- ['今天','先看固定日程，写下今天的一件待办。有项目时，点项目名就能安排时间或记下进度。',['daily','task','event']],
- ['平时','生活里的小事可以打卡。想法先贴成便签，收支和喜欢的事随手记。',['habit','note','money','log','memories']],
+ ['今天','在待办里写下一件事，可以选「必做」或「关联项目」。点圆圈只勾完成，点「完成并记用时」能同时记录项目推进。',['daily','task','event']],
+ ['平时','点「每日记录」写日记，旁边的「历史记录」可以翻阅原文。便签先记想法，生活记录可以记读过的书、看过的剧。',['habit','note','money','log','memories']],
  ['周末','先回顾项目之外的生活，再整理没处理的便签。暂时不执行的想法可以停在这里。',['week','park']],
  ['每月','回顾理想和月目标，设定下个月想要的状态。把有日期的事情放进月计划。',['month','goal','calendar']],
- ['开始或重启','首页点「接着做」，按需挑一件旧待办，或者看项目上次做到哪。空白的日子可以直接跳过。',['area','vision','project']]
+ ['开始或重启','首页点「接着做」，旧待办可以移到今天、改期或放下。放下的事在「待办清单」里能找回来。',['area','vision','project']]
  ];
  const p=projects().find(x=>x.status==='进行中'&&projectUrl(x.website));
  modal('手账使用指南',`<div class="walk"><p>平时打开「今日手账」就够了。粉色文字可以点，笔形按钮用来修改内容。</p>${steps.map(([n,d,links])=>`<section><h3>${n}</h3><p>${d}</p>${paths(links.map(k=>jump(k)))}</section>`).join('')}${p?`<section><h3>试试「${e(p.title)}」</h3><p>在原站完成学习后，回来点「记推进」。写下行动和起止时间，实际日程、项目历史、生活方向与复盘会一起更新。</p>${paths([ref(p),shortcut('move:'+p.id,'记推进','pen')])}</section>`:''}</div>`,'editing')
@@ -717,7 +835,7 @@ const showLink=(movie=false,cls='path')=>ext(watchUrl+(movie?'#movies':''),movie
 function shortcuts(){
  const sites=projects().filter(x=>projectUrl(x.website)).map(p=>({id:p.id,title:p.title,html:ext(projectUrl(p.website),p.title,'book','jump',`data-project-site="${e(p.id)}"`),auto:p.status==='进行中'}));
  return [...sites,{id:'series',title:'我的剧集',html:showLink(false,'jump'),auto:true},{id:'cinema',title:'我的电影',html:showLink(true,'jump'),auto:true},
- ...[['money','随手记账','wallet'],['note','灵感便签','note'],['task','新建待办','check'],['log','其他记录','book'],['event','安排时间','clock']].map(([k,t,i])=>({id:k,title:t,html:shortcut(k==='note'?'nav:note':'new:'+k,t,i,'jump'),auto:['money','note'].includes(k)})),
+ ...[['money','随手记账','wallet'],['note','灵感便签','note'],['task','新建待办','check'],['log','生活记录','book'],['event','安排时间','clock']].map(([k,t,i])=>({id:k,title:t,html:shortcut(k==='note'?'nav:note':'new:'+k,t,i,'jump'),auto:['money','note'].includes(k)})),
  ...['week','month','calendar','goal','area','habit','park','memories'].map(k=>({id:k,title:pages[k][1],html:shortcut('nav:'+k,pages[k][1],pages[k][2],'jump')}))]
 }
 const pickedLinks=()=>prefs().links===undefined?shortcuts().filter(x=>x.auto).map(x=>x.id):idsOf(prefs().links);
@@ -773,9 +891,9 @@ function historyPage(p,w){
 function breadcrumbArea(p){
  return paths([ref(get(p.area)),ref(get(p.source),'查看原始便签'),...linkedGoals(p).map(g=>ref(g,g.date+' · '+g.title)),shortcut('goalLinks:'+p.id,'关联月目标','chain')])
 }
-function dayLog(){
+function dayLog(plain=false){
  let items=on(all('log'));
- return card('生活记录',(items.length?linkedList(items):'')+paths([shortcut('screenlog','记观影','film'),shortcut('new:log','写记录','pen'),jump('log','全部记录')]),'','leaf')
+ let inner=(items.length?linkedList(items):'')+paths([shortcut('screenlog','记观影','film'),shortcut('new:log','写记录','pen'),jump('log','全部记录')]);return plain?inner:card('生活记录',inner,'','leaf')
 }
 
 
@@ -801,8 +919,10 @@ function sortableTasks(items,full=false){
  return '<div class="taskStack">'+items.slice().sort(taskOrder).map(x=>taskRow(x,full,active)).join('')+'</div>'
 }
 function listPage(){
+ const aside=all('task').filter(x=>x.skipped).sort(byDate),tabs=strip([['','所选日'],['pending','所有未完成'],['completed','所有已完成'],['all','全部任务'],...(aside.length||filter==='aside'?[['aside','已放下']]:[])]);
+ if(filter==='aside')return tabs+card('已放下',aside.map(t=>row(block('edit:'+t.id,t.title,join(t.date,title(t.project))),b('bring:'+t.id,'恢复到今天','soft'))).join('')||empty('这里没有已放下的待办'));
  const shown=tasks().filter(x=>(!filter?x.date===day:filter==='all'||(filter==='completed'?x.done:!x.done))&&matches(x));
- return strip([['','所选日'],['pending','所有未完成'],['completed','所有已完成'],['all','全部任务']])+card('待办清单',findBar('搜索任务、项目、日期')+quickTask()+(shown.length?sortableTasks(shown,true):empty('暂时没有待办')))
+ return tabs+card('待办清单',findBar('搜索任务、项目、日期')+quickTask()+(shown.length?sortableTasks(shown,true):empty('暂时没有待办')))
 }
 const taskGrip=x=>`<button type="button" class="taskGrip" data-grip="${e(x.id)}" aria-label="调整顺序：${e(x.title)}" aria-keyshortcuts="ArrowUp ArrowDown" title="上下拖动排序，也可按 ↑ ↓"><svg viewBox="0 0 12 18" width="12" height="18" fill="currentColor" aria-hidden="true">${[3,9,15].map(y=>`<circle cx="3" cy="${y}" r="1.5"/><circle cx="9" cy="${y}" r="1.5"/>`).join('')}</svg></button>`;
 let dragging=null;
@@ -817,10 +937,10 @@ function changeTaskOrder(lines,from,to,keyboard=false){
   const changes=taskChanges(ids,from,to);
   // Keep the other controls and any in-progress input intact during the save.
   await sync(changes);
-  const newer=quick?.value??draft;
+  const newer=quick?.value??draft,must=$('#quick [name=must]')?.checked;
   const search=$('#search input')?.value;
   render();
-  if(newer&&$('#quick input'))$('#quick input').value=newer;
+  if(newer&&$('#quick input'))$('#quick input').value=newer;if(must&&$('#quick [name=must]'))$('#quick [name=must]').checked=true;
   if(search!==undefined&&$('#search input'))$('#search input').value=search;
   if(keyboard)$$('.taskGrip').find(g=>g.dataset.grip===ids[from])?.focus();
   tell('待办顺序已保存')
@@ -863,7 +983,7 @@ function endSort(drop){
 
 function tasksLinked(x,full=false,sortable=false){
  const related=all('action').find(y=>y.forTask===x.id);
- return `<div class="taskLine">${row((sortable?taskGrip(x):'')+b('toggle:'+x.id,x.done?ic('tick',15):'',`circle ${x.done?'done':''}`,x.done?'撤销完成':'完成任务')+block('edit:'+x.id,x.title,join(x.stage,x.type!=='其他'?x.type:'',x.origin?'灵感于 '+x.origin:''),x.done?'strike':'')+(x.done?tag('已完成'):icon('postpone:'+x.id,'next','推迟一天')))}${paths([full&&onDate(x.date),ref(get(x.project)),ref(get(area(x))),ref(get(x.source),'原始便签'),x.project&&(related?shortcut('edit:'+related.id,'查看推进','pen'):shortcut('doTask:'+x.id,'记推进','pen'))])}</div>`
+ return `<div class="taskLine">${row((sortable?taskGrip(x):'')+b('toggle:'+x.id,x.done?ic('tick',15):'',`circle ${x.done?'done':''}`,x.done?'撤销完成':'完成任务')+b('edit:'+x.id,'<strong>'+e(x.title)+'</strong>'+small(join(x.stage,x.type!=='其他'?x.type:'',x.origin?'灵感于 '+x.origin:'')),x.done?'block strike':'block',(x.type==='必须完成'?'必须完成 ':'')+x.title)+(x.done?tag('已完成'):icon('postpone:'+x.id,'next','推迟一天')))}${paths([full&&onDate(x.date),ref(get(x.project)),(!x.project||full)&&ref(get(area(x))),ref(get(x.source),'原始便签'),x.project&&(related?shortcut('edit:'+related.id,'查看推进','pen'):shortcut('doTask:'+x.id,x.done?'补记用时':'完成并记用时','clock'))])}</div>`
 }
 function recordFor(p,def={}){
  let hs=all('habit').filter(x=>x.project===p&&x.enabled==='启用'),h=hs.length===1?hs[0]:null;
@@ -872,7 +992,7 @@ function recordFor(p,def={}){
 function doTask(x){
  const linked=all('action').find(y=>y.forTask===x.id);
  if(linked)return form('action',linked);
- recordFor(x.project,{title:x.title,forTask:x.id,date:x.done?x.completed||x.date:day})
+ recordFor(x.project,{title:x.title,forTask:x.id,date:x.done?x.completed||x.date:(page==='daily'||page==='task')&&x.date!==day?x.date:day})
 }
 function newActual(x){
  if(all().some(a=>a.planned===x.id))throw Error('这项安排已有实际记录');
@@ -898,10 +1018,9 @@ function pictureTile(d,c=''){
  return img?b('picture:'+d,`<img loading="lazy" alt="${e(d)} 的照片" src="${img}">`,'pictureTile '+c,'查看 '+d+' 的照片'):''
 }
 function journalCard(){
- const back=trail.at(-1)?.page==='memories';
- return card('每日记录',pictureTile(day,'pinPhoto')+writable('journal','d_'+day,day,[['text','','今天有什么想记住的？']])+
-  `<div class="paperFoot">${b('picture:'+day,ic('camera',16)+(photoOn(day)?'查看照片':'加照片'),'textBtn')}${small('自动保存')}</div>`,
-  back?b('backpage',ic('prev',15)+'返回日记','textBtn'):to('memories','历史记录'),'pen','paper')
+ const here=trail.at(-1)?.page==='memories';
+ const journal=`<div class="paper">${pictureTile(day,'pinPhoto')}${writable('journal','d_'+day,day,[['text','','今天有什么想记住的？']])}<div class="paperFoot">${b('picture:'+day,ic('camera',16)+(photoOn(day)?'查看照片':'加照片'),'textBtn')}${small('自动保存')}</div></div>`;
+ return paperSection('diary','每日记录','pen',excerpt(wordsOn(day),32)||(photoOn(day)?'有照片':'写日记'),journal,here?b('backpage',ic('prev',14)+'返回日记','textBtn'):to('memories','历史记录'))
 }
 function excerpt(s,n=56){
  const a=Array.from(String(s||'').trim().replace(/\s+/g,' '));return a.slice(0,n).join('')+(a.length>n?'…':'')
@@ -948,7 +1067,7 @@ function memories(){
   (extra.length?card('这个月的生活记录',linkedList(extra),tag(extra.length+' 条'),'leaf'):'')
 }
 function readDay(d){
- day=d;navTo('daily');$('.paper')?.scrollIntoView?.({block:'center'}); 
+ day=d;navTo('daily');openPapers.add('diary');const paper=$('details[data-paper=diary]');if(paper)paper.open=true;$('.paper')?.scrollIntoView?.({block:'center'});
 }
 function picture(d){
  const img=photoOn(d);
@@ -980,75 +1099,168 @@ async function preparePhoto(file,d){
 
 function projectTrail(p,history=work(),d=day){
  const last=history.find(x=>x.project===p.id&&x.date<=d&&!(x.kind==='task'&&get(x.completedVia)?.project===x.project));
- const next=tasks(p.id).filter(t=>!t.done&&t.date<=d).sort(taskOrder)[0];
- return {last,next,where:last?join(fmt(last.date),excerpt(actionName(last),32)):p.where||p.stage||'',what:p.next||next?.title||''}
+ const next=tasks(p.id).filter(t=>!t.done&&t.date<=d).sort((a,b)=>(a.date===d&&b.date===d?(b.type==='必须完成')-(a.type==='必须完成'):0)||taskOrder(a,b))[0];
+ return {last,next,where:last?join(fmt(last.date),excerpt(actionName(last),32)):p.where||p.stage||'',what:next?.title||p.next||''}
+}
+
+let homeDate='',homeExpanded=false,shownProject='',openPapers=new Set();
+function dailyTasks(full=homeExpanded){
+ const sorted=on(tasks()).sort(taskOrder),pending=sorted.filter(t=>!t.done),must=pending.filter(t=>t.type==='必须完成');
+ const shown=full?sorted:(must.length?must:pending).slice(0,3);
+ const hidden=sorted.length-shown.length;
+ const label=day===today?'今日待办':'当天待办';
+ const summary=must.length&&!full?'必做 '+must.length+' 项':pending.length?pending.length+' 项待做':sorted.length?'已完成':'';
+ const body=shown.length?sortableTasks(shown):sorted.length?small('当天的待办都完成了。'):'';
+ return `<section class="deskTasks">${head(label,small(summary)+to('task','清单'),'check')}
+ ${body}${hidden||homeExpanded?b('expandTasks',homeExpanded?'收起清单':'展开全部待办 · '+sorted.length+' 项', 'textBtn unfold'):''}
+ ${quickTask()}</section>`
+}
+function fixedRow(){
+ const plans=eventsOn(day).filter(x=>!actual(x)&&(x.kind==='event'||x.type==='DDL'));
+ const fixed=plans.filter(x=>['固定日程','DDL','重要事项'].includes(x.type));
+ const list=fixed.length?fixed:plans;
+ const mini=x=>b(routeFor(x),`<span>${e(x.type==='DDL'?'截止 '+(x.from||''):x.from||'全天')}</span><strong>${e(x.title)}</strong>`,'lineAppointment');
+ const more=list.length>2?`<details class="later"><summary>还有 ${list.length-2} 项</summary>${list.slice(2).map(mini).join('')}</details>`:'';
+ return `<section class="fixedRow">${head(fixed.length?'固定安排':'日程安排',to('event','时间轴')+plus('new:event:固定日程','添加固定日程'),'clock')}
+ ${list.length?list.slice(0,2).map(mini).join('')+more:small('没有固定安排')}</section>`
+}
+function pickedTaskProject(){
+ const p=get(shownProject);
+ return p?.kind==='project'&&p.status==='进行中'&&p.date<=day?p.id:''
+}
+function continued(){
+ const due=on(tasks()).filter(t=>!t.done).sort(taskOrder),plans=eventsOn(day).filter(x=>!actual(x));
+ const history=work(),eligible=projects().filter(p=>p.status==='进行中'&&p.date<=day);
+ const rank=p=>due.some(x=>x.project===p.id&&x.type==='必须完成')?0:p.end===day?1:due.some(t=>t.project===p.id)||plans.some(x=>x.project===p.id)?2:3;
+ const lastDate=p=>history.find(x=>x.project===p.id&&x.date<=day)?.date||'';
+ eligible.sort((a,b)=>rank(a)-rank(b)||lastDate(b).localeCompare(lastDate(a)));
+ const p=eligible.find(p=>p.id===shownProject)||eligible[0];
+ const picker=eligible.length>1?`<select id="pickWork" aria-label="切换正在推进的项目">${options(eligible.map(x=>[x.id,x.title]),p.id)}</select>`:'';
+ if(!p)return `<section class="continue">${head('继续项目',to('project',eligible.length>1?'共 '+eligible.length+' 个 · 全部项目':'全部项目'),'folder')}${empty('没有正在进行的项目','new:project','新建项目')}</section>`;
+ const info=projectTrail(p,history),next=info.next;
+ const related=linkedGoals(p).find(g=>g.date===month(day));
+
+ const last=info.last;
+ const lastContent=last?b('open:'+last.date,e(info.where),'paperLink'):e(info.where||'还没有行动记录');
+ const first=next?b('edit:'+next.id,e((next.date<day?fmt(next.date)+' 待办 · ':'')+next.title),'paperLink'):p.next?b('edit:'+p.id,e(excerpt(p.next,64)),'paperLink'):b('edit:'+p.id,'写下下一步','paperLink');
+ const done=on(hits()).filter(x=>x.project===p.id);
+ const habits=all('habit').filter(x=>x.project===p.id&&x.enabled==='启用');
+ return `<section class="continue">${head('继续项目',to('project',eligible.length>1?'共 '+eligible.length+' 个 · 全部项目':'全部项目'),'folder')}
+ <div class="workTitle">${picker||b('project:'+p.id,e(p.title),'workName')}${projectLink(p)}</div>
+ <div class="workPoint"><span>上次</span><div>${lastContent}</div></div>
+ <div class="workPoint"><span>下一步</span><div>${first}</div></div>
+ <div class="workActions">${primary('move:'+p.id,'记推进','pen')}${b('project:'+p.id,'项目详情'+ic('next',14),'textBtn')}${related?shortcut('goal:'+related.id,'本月目标','target'):''}</div>
+ ${done.length?b('impact:'+done.sort(byDate)[0].id,'已记录 '+done.length+' 次 · 查看关联'+ic('next',14),'textBtn'):''}
+ ${habits.length?`<div class="littleChecks">${habits.map(h=>habitRow(h)).join('')}</div>`:''}</section>`
 }
 function focusStrip(){
- const todos=on(tasks()).filter(x=>!x.done).sort(taskOrder),first=todos.find(t=>t.type==='必须完成')||todos[0];
- const events=eventsOn(day).filter(x=>!actual(x)),stamp=clockStamp();
- const limit=events.find(x=>x.type==='DDL');
- const timedNext=events.find(x=>x.from&&(day!==today||(x.to||x.from)>=stamp));
- const plan=limit||timedNext||events.find(x=>!x.from);
- const focusButton=(x,title,ico)=>b(routeFor(x),ic(ico,16)+`<span>${e(title)}</span><strong>${e(x.title)}</strong>`,'focusItem',title+' '+x.title);
- return `<div class="focusStrip" id="focusStrip">${first?focusButton(first,first.type==='必须完成'?'必须完成':'先做','check'):b('new:task',ic('plus',15)+(todos.length?'加一项':'添加待办'),'focusItem')}
- ${plan?focusButton(plan,plan.type==='DDL'?'截止':plan.from||plan.type,'clock'):''}
- ${day===today?b('resume',ic('resume',16)+'接着做','resumeBtn','接着做'):b('today','回到今天','resumeBtn')}</div>`
+ const back=day===today?b('resume',ic('resume',16)+'接着做','resumeBtn','接着做'):b('today','回到今天','resumeBtn');
+ return `<section class="openBook" id="focusStrip"><div class="pageTop"><span>${day===today?'今日重点':'当天重点'}</span>${back}</div><div class="spread"><div class="leftPage">${homeExpanded?taskCard():dailyTasks()}${fixedRow()}</div>${projectCard()}</div></section>`
 }
+function paperSection(key,title,ico,peek,body,actions=''){
+ return `<section class="paperTab"><details data-paper="${key}" ${openPapers.has(key)?'open':''}><summary>${ic(ico,18)}<strong>${title}</strong>${small(peek)}${ic('next',15)}</summary><div class="insideTab">${body}</div></details><div class="edge">${actions}</div></section>`
+}
+function smallPages(hs,stick,entries){
+ const logs=on(all('log')),events=eventsOn(day),actuals=events.filter(actual),count=hs.filter(h=>hot(h).length).length;
+ const write=journalCard();
+ const times=paperSection('schedule','计划与实际','clock',join('计划 '+time(worked(events.filter(x=>!actual(x)))),'实际 '+time(worked(actuals))),schedule(true),plus('new:event:实际','记录实际时间'));
+ const habits=paperSection('habits','生活打卡','flower',hs.length?count+' / '+hs.length:'',hs.map(x=>habitRow(x)).join('')||empty('还没有生活打卡','new:habit:life','添加生活打卡'),to('habit','统计'));
+ const ideas=paperSection('notes','灵感便签','note',stick.length?stick.length+' 张':'随手记',stick.map(x=>sticky(x,false)).join('')+paths([jump('note','整理便签'),jump('park','灵感停车场')]),plus('new:note','写便签'));
+ const life=paperSection('life','生活记录','leaf',logs.length?logs.length+' 条':'观影、阅读等',dayLog(true),plus('new:log','写生活记录'));
+ const history=entries.length?paperSection('action','打卡记录','check',entries.length+' 条',historyList(entries)):'';
+ return `<div class="littlePages">${times}${write}${habits}${ideas}${life}${history}</div>`+
+ `<div class="turnPage">${paths([jump('week'),jump('month'),jump('goal'),jump('calendar')])}</div>`
+}
+
+
 function oldTasks(){
  return tasks().filter(x=>!x.done&&x.date<today&&(!get(x.project)||get(x.project).status==='进行中')).sort(byDate)
 }
 function resumeBox(){
  const old=oldTasks(),projectsHere=projects().filter(p=>['进行中','已暂停'].includes(p.status)&&p.date<=today);
  const actions=work();
- const items=old.map(x=>row(block('edit:'+x.id,x.title,join(x.date,title(x.project))),b('bring:'+x.id,'移到今天','soft'))).join('');
+ const items=old.map(taskChoices).join('');
  const ps=projectsHere.map(p=>{
   const info=projectTrail(p,actions,today);
   return `<div class="restartProject">${row(block('project:'+p.id,p.title,info.where?'上次 · '+info.where:p.stage),p.status==='已暂停'?b('state:'+p.id+':进行中','恢复项目','plain'):shortcut('move:'+p.id,'记推进','pen'))}
-   ${info.what?small('下一步 · '+excerpt(info.what,66)):''}${p.status==='进行中'&&info.what&&!info.next?paths([shortcut('planTask:'+p.id,'添加项目任务','plus')]):''}</div>`
+   ${info.what?small('下一步 · '+excerpt(info.what,66)):''}${p.status==='进行中'&&info.what&&!info.next?paths([shortcut('planTask:'+p.id,'把下一步放进待办','plus')]):''}</div>`
  }).join('');
- modal('接着做',`<div class="restart"><p>只选今天想做的事。其余可以留在原来的日期。</p>${items?`<h3>之前的待办 · ${old.length}</h3>${items}`:''}
+ modal('接着做',`<div class="restart"><p>选一件继续，其他可以留在原来那天。「不再做」的事项能在待办清单的「已放下」找回。</p>${items?`<h3>之前的待办 · ${old.length}</h3>${items}`:''}
  ${ps?`<h3>上次做到哪了</h3>${ps}`:''}
  ${!items&&!ps?empty('没有需要接续的事项，可以直接从今天开始。'):''}
  <div class="formEnd">${jump('task','待办清单')}<span></span>${b('close','回到今天','primary')}</div></div>`,'editing')
 }
-function projectOverview(){
- const a=projects().filter(x=>x.status==='进行中'&&x.date<=day),history=work();
- return card('项目推进',a.map(p=>{
-  const hs=all('habit').filter(x=>x.project===p.id&&x.enabled==='启用'),n=progress(p),info=projectTrail(p,history);
-  return `<div class="proj">${row(block('project:'+p.id,p.title,p.stage)+(externalProgress(p)?'':small(n+'%'))+projectLink(p))}${externalProgress(p)?'':bar(n)}
-  ${info.last?b('open:'+info.last.date,ic('resume',14)+'<span>上次 · '+e(info.where)+'</span>','lastStep'):p.where?small(excerpt(p.where,60)):''}
-  ${info.what?`<div class="nextStep">下一步 · ${e(excerpt(info.what,60))}</div>`:''}
-  ${paths([shortcut('planTask:'+p.id,'添加项目任务','plus'),shortcut('planTime:'+p.id,'安排时间','clock'),shortcut('move:'+p.id,'记推进','pen')])}${hs.map(x=>habitRow(x)).join('')}</div>`
- }).join('')||empty('暂无进行中的项目','new:project','新建项目'),to('project','全部'),'folder')
-}
+
 function journalHeader(){
  if(period==='week')return '<div class="controls journalControls">'+icon('readStep:-1','prev','上一周')+small(range(day,'week').map(fmt).join(' – '))+icon('readStep:1','next','下一周')+b('readDay:'+today,ic('pen',16)+'写今天','primary')+'</div>';
  const step=period==='year'?'年':'月',annual=period==='year',y=day.slice(0,4);
  const sel=annual?`<select id="yearRead" aria-label="回忆年份">${options(uniq([today.slice(0,4),y,...all().map(x=>x.date?.slice(0,4))]).sort().reverse().map(k=>[k,k+' 年']),y)}</select>`:`<input id="monthRead" aria-label="日记月份" type="month" value="${month(day)}" min="1000-01" max="9999-12">`;
  return `<div class="controls journalControls">${period==='all'?'':icon('readStep:-1','prev','上一'+step)+sel+icon('readStep:1','next','下一'+step)}${b('readDay:'+today,ic('pen',16)+'写今天','primary')}</div>`
 }
-function savedPlaces(item,paired,source){
- let links=[],text='',d=item.date;
- const p=get(item.project),areaRow=get(area(item)),isMove=item.kind==='action';
+
+// Recompute from the original records, including after edits and reversals.
+function impactRows(x,previous=null){
+ const d=x.date,p=get(x.project),a=get(area(x)),task=get(x.forTask),actions=work(),out=[];
+ function link(route,label,info){
+  out.push(b(route,ic('tick',15)+'<span>'+e(label)+'</span><strong>'+e(info)+'</strong>'+ic('next',14),'effectLine'))
+ }
+ const changed=(n,old)=>old!==undefined&&old!==n?time(old)+' → '+time(n):time(n);
+ if(task)link('edit:'+task.id,excerpt(task.title,24),task.done?'待办已完成':'待办未完成');
+ if(p){
+  const total=worked(actions.filter(t=>t.project===p.id));
+  link('related:'+p.id+':'+d,excerpt(p.title,24),'累计 '+changed(total,previous?.project));
+ }
+ if(a){
+  const sum=actions.filter(y=>area(y)===a.id).concat(viewing().filter(y=>area(y)===a.id));
+  const n=sum.filter(y=>y.kind==='action'&&passes(y)).length;
+  link('related:'+a.id+':'+d,excerpt(a.title,24),join('有效打卡 '+n+' 次',worked(sum)?time(worked(sum)):''));
+ }
+ if(actual(x))link('dated:event:'+d,'实际日程',timed(x));
+ if(x.habit&&get(x.habit))link('related:'+x.habit+':'+d,excerpt(title(x.habit),24),passes(x)?x.amount+' '+x.unit:'仅记录');
+ if(p){
+  const goal=linkedGoals(p).find(g=>g.date===month(d));
+  if(goal)link('goal:'+goal.id,'关联月目标',excerpt(goal.title,19))
+ }
+ return '<div class="effectList">'+out.join('')+'</div>'
+}
+function viewImpact(x){
+ if(!x||x.kind!=='action')throw Error('这条记录已变动');
+ modal('这次记录的关联',notes(join(x.date,actionName(x),duration(x)?time(duration(x)):''))+impactRows(x)+paths([shortcut('edit:'+x.id,'编辑记录','pen'),onDate(x.date),shortcut('dated:week:'+x.date,'周复盘','week'),shortcut('dated:month:'+x.date,'月复盘','moon')]),'editing')
+}
+function savedPlaces(item,paired,source,previous=null){
+ let links=[],text='',detail='',d=item.date;
+ const p=get(item.project),areaRow=get(area(item));
  const at=(k,n,i)=>shortcut('dated:'+k+':'+d,n,i),related=(x,icon)=>shortcut('related:'+x.id+':'+d,excerpt(x.title,16),icon);
  if(source){
-  text=item.kind==='project'?'灵感已转为项目':'灵感已转为待办';
-  links=[shortcut(routeFor(item),item.kind==='project'?'查看项目':'查看待办','chain'),onDate(d)]
- }else if(isMove){
-  text=join(item.project?'推进已记录':'打卡已记录',duration(item)?time(duration(item)):'',paired&&!paired.done?'待办已完成':'');
-  links=[actual(item)&&at('event','实际日程','clock'),p&&related(p,'folder'),areaRow&&related(areaRow,'compass'),at('week','周复盘','week'),at('month','月复盘','moon')]
- }else if(item.kind==='note'&&item.state==='park'){
-  text='已存入灵感停车场';links=[jump('park','查看停车场')]
- }else if(item.kind==='task'&&p){
-  text='项目任务已保存';links=[onDate(d),related(p,'folder')]
- }else if(item.kind==='log'&&item.media){
-  text='已记录观看';links=[shortcut('cinema','观剧观影','film'),at('week','周复盘','week'),at('month','月复盘','moon')]
+  text=item.kind==='project'?'灵感已转为项目':'灵感已转为待办 · '+d;
+  links=[shortcut(routeFor(item),item.kind==='project'?'查看项目':'查看待办','chain'),item.kind==='task'?at('task','去待办清单','check'):onDate(d),shortcut('edit:'+source,'原便签','note')]
+ }else if(item.kind==='action'){
+  text=join(item.project?'推进已记录':'打卡已记录',duration(item)?time(duration(item)):'',!passes(item)?'未计入有效打卡':'');
+  detail=impactRows(item,previous);
+  links=[at('week','周复盘','week'),at('month','月复盘','moon'),shortcut('edit:'+item.id,'编辑','pen')]
+ }else if(item.kind==='note'){
+  if(item.state==='park'){
+   text='已停放 · 留着以后再看';links=[jump('park','查看停车场'),previous?.state==='inbox'&&shortcut('park:'+item.id+':inbox','撤销','resume')]
+  }else if(item.state==='inbox'){
+   text='便签已收进待整理';links=[jump('note','去整理'),at('week','周复盘','week')]
+  }
+ }else if(item.kind==='task'){
+  text=join(item.done?'待办已完成':'已放进待办清单',d,p&&tasks(p.id).length?'已完成 '+tasks(p.id).filter(t=>t.done).length+' / '+tasks(p.id).length+' 项':'');
+  links=[onDate(d),p&&related(p,'folder'),areaRow&&related(areaRow,'compass'),item.done&&p&&!hits().some(h=>h.forTask===item.id)&&shortcut('doTask:'+item.id,'补记推进','pen'),item.done&&shortcut('dated:week:'+(item.completed||d),'周复盘','week')]
+ }else if(item.kind==='log'){
+  text=item.media?'已记录观看':'已保存到生活记录';links=[item.media?shortcut('cinema','观剧观影','film'):jump('log','生活记录'),areaRow&&related(areaRow,'compass'),at('week','周复盘','week'),at('month','月复盘','moon')]
+ }else if(item.kind==='event'){
+  text=item.type==='实际'?'已记入实际日程':'已加入日程和月计划';links=[onDate(d),at('calendar','月计划','cal'),p&&related(p,'folder'),at('event','时间轴','clock')]
+ }else if(item.kind==='goal'){
+  d=item.date+'-01';text='已保存月目标 · '+item.date;links=[shortcut('goal:'+item.id,'查看目标','target'),areaRow&&related(areaRow,'compass'),at('month','月复盘','moon')]
  }
  if(!text)return;
  const node=$('#toast');clearTimeout(noticeTimer);
- node.classList.add('receipt');node.innerHTML=`<div class="receiptHead">${ic('tick',17)}<strong>${e(text)}</strong>${icon('dismissReceipt','close','收起提示')}</div>${paths(links)}`;
- node.hidden=false;noticeTimer=setTimeout(hideReceipt,8500)
+ node.classList.add('receipt');node.innerHTML=`<div class="receiptHead">${ic('tick',17)}<strong>${e(text)}</strong>${icon('dismissReceipt','close','收起提示')}</div>${detail}${paths(links)}`;
+ node.hidden=false;noticeTimer=setTimeout(hideReceipt,detail?12000:5600)
 }
+
+
 function hideReceipt(){
  const node=$('#toast');if(!node?.classList.contains?.('receipt'))return;
  node.classList.remove('receipt');node.hidden=true;node.innerHTML='';clearTimeout(noticeTimer)
@@ -1102,7 +1314,7 @@ function applyTiming(){
  updateFields();$('#editor .timeOffer button').textContent='已带入，可修改'
 }
 function pendingChoices(x){
- if(!x.project||x.forTask||x.planned||get(x.id))return '';
+ if(!x.project||x.forTask||get(x.id))return '';
  const paired=new Set(hits().map(h=>h.forTask));
  const pending=tasks(x.project).filter(t=>!t.done&&!paired.has(t.id)).sort(taskOrder);
  if(!pending.length)return '';
@@ -1118,7 +1330,7 @@ function pairTask(x,data){
  const choice=data.completeTask;delete data.completeTask;
  if(!choice)return x;
  const linked=get(choice);
- if(x.kind!=='action'||x.forTask||x.planned||get(x.id)||!linked||linked.kind!=='task'||linked.done||linked.project!==x.project||hits().some(a=>a.forTask===choice))throw Error('这项待办已更新，请重新选择');
+ if(x.kind!=='action'||x.forTask||get(x.id)||!linked||linked.skipped||linked.kind!=='task'||linked.done||linked.project!==x.project||hits().some(a=>a.forTask===choice))throw Error('这项待办已更新，请重新选择');
  return {...x,forTask:choice}
 }
 
@@ -1127,11 +1339,10 @@ function diary(){
  const hs=all('habit').filter(x=>x.scope==='非项目打卡'&&x.enabled==='启用'),stick=on(all('note')).sort(byDate),entries=on(work()).filter(x=>x.kind==='action');
  const week=arr(7,i=>{let d=add(monday(day),i),count=on(tasks(),d).length+eventsOn(d).length+on(hits(),d).length+on(all('note'),d).length+on(all('log'),d).length+on(all('money'),d).length+(hasEntry(d)?1:0);return b('day:'+d,`<span>周${'一二三四五六日'[i]}</span><strong>${+d.slice(8)}</strong><i class="${count?'dot':''}"></i>`,(day===d?'sel ':'')+(today===d?'now':''),d)}).join('');
  const tabs=`<div class="weekstrip">${icon('step:-7','prev','上一周')}${week}${icon('step:7','next','下一周')}</div>`;
- const habits=card('生活打卡',hs.map(x=>habitRow(x)).join('')||empty('为生活里的小事留个位置','new:habit:life','添加打卡'),to('habit','统计'),'flower');
- const memos=card('灵感便签',stick.map(x=>sticky(x,false)).join('')||b('new:note','<span class="tape"></span>'+ic('pen')+' 记下突然冒出的想法…','sticky blank'),to('week','周末整理')+plus('new:note','添加灵感'),'note','ideas');
- const journal=journalCard();
- return tabs+shortcutBar()+focusStrip()+grid(col(taskCard()+schedule()+journal+dayLog())+col(projectCard()+habits+memos+(entries.length?card('当日打卡记录',historyList(entries)):'')+card('回顾与计划',paths(['week','month','goal','calendar'].map(k=>jump(k))),'','moon')),'daily')
+ if(homeDate!==day){homeDate=day;homeExpanded=false;shownProject='';openPapers.clear()}
+ return tabs+focusStrip()+shortcutBar()+smallPages(hs,stick,entries)
 }
+
 function areaDetail(f){
  const match=x=>area(x)===f.id,actions=work().filter(match),due=on(tasks().filter(match)),events=eventsOn(day).filter(match),mine=all('goal').filter(match).sort(byDate),ps=projects().filter(match),hs=all('habit').filter(x=>!x.project&&match(x));
  return card(f.title,notes(f.detail)+summaryStats(actions.concat(viewing().filter(match)))+paths([shortcut('new:vision','写理想','stars'),shortcut('new:goal','设月目标','target'),shortcut('new:project','建项目','folder'),shortcut('new:habit:life','加打卡','flower'),shortcut('new:log','写记录','pen')]),edit(f.id),'compass')+
@@ -1159,18 +1370,19 @@ function fields(x){
   case 'vision':return t('理想')+pair(input('scale','时间跨度','text','list="scales"',true)+`<datalist id="scales">${options(['1 年','5 年','10 年','20 年'])}</datalist>`,a())+date('记录日期')+desc('detail','我希望过怎样的生活');
   case 'goal':return t('希望达到的生活状态')+pair(input('date','所属月份','month','',true),a())+pick('vision','关联理想',listOpts(all('vision'),'暂不关联'))+projectChooser(x)+desc('detail','发展要求与衡量标准')+pick('status','实现情况',goalStates)+desc('result','实际情况');
   case 'project':return t('项目名称')+input('website','项目网站（选填）','url','placeholder="https://…" maxlength="2048"')+pair(a(),pick('status','状态',states))+desc('detail','项目描述')+desc('goal','项目目标')+pair(date('开始日期'),input('end','截止日期','date'))+desc('stages','阶段划分 · 每行一个阶段')+pair(input('stage','当前阶段','text','list="stages"')+'<datalist id="stages"></datalist>',input('progress','未拆任务时的进度 %','number','min="0" max="100"'))+desc('where','当前做到哪里了')+desc('next','下一步行动')+desc('rule','推进与打卡标准')+small('已关联网站时，可留空进度以在原站查看。拆分任务后按手账内已完成的任务占比计算。');
-  case 'task':return t('要做什么')+pair(date(),pick('type','类型',taskTypes))+linked()+input('stage','项目阶段','text','list="stages"')+'<datalist id="stages"></datalist>'+desc()+ (x.done?input('completed','完成日期','date','',true):'');
+  case 'task':return t('要做什么')+pair(date('放到哪天的待办清单'),pick('type','类型',taskTypes))+p()+moreFields('生活方向、阶段与备注',a()+input('stage','项目阶段','text','list="stages"')+'<datalist id="stages"></datalist>'+desc(),!!(x.area||x.stage||x.detail))+ (x.done?input('completed','完成日期','date','',true):'');
   case 'event':return t('事项名称')+pair(date(),pick('type','日程类型',types))+pair(input('from','开始时间','time'),input('to','结束时间','time'))+small('可留空表示全天事项，实际记录须填写起止时间。结束早于开始时按跨夜计算，时长归入开始日。')+linked()+desc();
   case 'habit':return t('打卡名称')+pair(pick('scope','打卡类型',['项目打卡','非项目打卡']),pick('enabled','启用状态',['启用','停用']))+p()+a()+desc('standard','有效打卡标准')+pair(num('target','目标次数',1,1,true),pick('cycle','频率',['每天','每周','每月','每年']))+pair(text('unit','计量单位'),num('minimum','单次最低数量',0,'any'))+small('记录达到最低数量时计入有效次数。文字标准由你在记录时判断。');
-  case 'action':return pendingChoices(x)+pick('habit','打卡项目',listOpts(all('habit').filter(h=>(h.enabled==='启用'||h.id===x.habit)&&(!(x.forTask||x.planned)||h.project===x.project)),'项目自由推进'))+p()+date()+input('title','行动内容','text','maxlength="500"')+pair(num('amount','完成数量',0,'any',true),minutes())+'<small class="actionHint"></small>'+pair(input('from','开始时间（选填）','time'),input('to','结束时间（选填）','time'))+small('填写起止时间后，自动计算投入分钟并显示在实际日程中。')+pick('valid','是否符合文字标准',['符合','仅记录'])+desc('detail','成果与备注');
-  case 'note':return `<div class="swatches">${palette.map((c,i)=>`<label style="background:${c}"><input aria-label="便签颜色 ${i+1}" type="radio" name="color" value="${i}" ${+x.color===i?'checked':''}>${ic('tick',18)}</label>`).join('')}</div>`+input('title','想法','long','placeholder="趁还记得，写下来…" ',true)+input('detail','来源或触发（选填）')+(x.state==='park'||x.state==='archive'?input('category','分类','text','list="categories"')+categoryList('note'):'')+(get(x.id)?small('最初记录于 '+x.date):date('灵感日期'));
+  case 'action':return pendingChoices(x)+input('title','行动内容','text','maxlength="500"')+pair(date(),minutes())+pair(input('from','开始时间（选填）','time'),input('to','结束时间（选填）','time'))+small('填写起止时间后，自动计算分钟并写入实际日程。')+moreFields('打卡规则、数量和备注',pick('habit','打卡项目',listOpts(all('habit').filter(h=>(h.enabled==='启用'||h.id===x.habit)&&(!(x.forTask||x.planned)||h.project===x.project)),'项目自由推进'))+p()+pair(num('amount','完成数量',0,'any',true),pick('valid','是否符合文字标准',['符合','仅记录']))+'<small class="actionHint"></small>'+desc('detail','成果与备注'),!!(x.habit||!x.project||x.detail||get(x.id)))+'<small class="actionTo"></small>';
+
+case 'note':return `<div class="swatches">${palette.map((c,i)=>`<label style="background:${c}"><input aria-label="便签颜色 ${i+1}" type="radio" name="color" value="${i}" ${+x.color===i?'checked':''}>${ic('tick',18)}</label>`).join('')}</div>`+input('title','想法','long','placeholder="趁还记得，写下来…" ',true)+input('detail','来源或触发（选填）')+(x.state==='park'||x.state==='archive'?input('category','分类','text','list="categories"')+categoryList('note'):'')+(get(x.id)?small('最初记录于 '+x.date):date('灵感日期'));
   case 'money':return pair(pick('type','类型',['支出','收入']),num('amount','金额（元）',0.01,0.01,true))+pair(date(),input('category','分类','text','list="categories"',true))+categoryList('money')+desc();
   case 'board':return t('分类名称')+desc('detail','分类说明（选填）');
   case 'log':if(x.media)return input('title','片名或剧名','text','maxlength="300" list="recentFilms"',true)+`<datalist id="recentFilms">${options(uniq(viewing().map(v=>v.title)).slice(0,100))}</datalist>`+pair(date('观看日期'),pick('media','类型',['剧集','电影']))+pair(num('number','观看集数或部数',1,1,true),num('minutes','总分钟数（选填）'))+desc('detail','感受或集数范围（选填）')+a()+small('这条记录会计入周月复盘。若在实际日程里记过同一时段，可将分钟数留空。');
    return input('detail','内容','long','placeholder="写下想记住的事…" '+(get(x.id)?'':'autofocus'))+
     pair(input('title','标题（选填）','text','maxlength="300"'),date())+
-    pair(pick('board','记录分类（选填）',[...listOpts(all('board'),'未分类'),['@new','＋ 新建分类']]),pick('area','关联生活方向（选填）',listOpts(dirs(),'不关联')))+
-    input('newBoard','新分类名称','text','placeholder="例如：阅读、运动" maxlength="300"',true);
+    moreFields('分类和生活方向（选填）',small('分类方便查找，例如阅读。生活方向用来汇总长期积累。')+pair(pick('board','记录分类（选填）',[...listOpts(all('board'),'未分类'),['@new','＋ 新建分类']]),pick('area','关联生活方向（选填）',listOpts(dirs(),'不关联')))+
+    input('newBoard','新分类名称','text','placeholder="例如：阅读、运动" maxlength="300"',true),!!(x.board||x.area));
  }
 }
 const categoryList=k=>`<datalist id="categories">${options(uniq(all(k).map(x=>x.category)))}</datalist>`;
@@ -1180,7 +1392,7 @@ function form(kind,existing,defaults={},source=''){
  let x={id:uuid(),kind,created:Date.now(),date:kind==='goal'?month(day):day,rank:Math.max(0,...dirs().map(x=>+x.rank))+1,color:'1',state:'inbox',target:1,unit:'次',amount:kind==='money'?'':1,scale:'1 年',progress:0,...defaults,...existing};
  if(kind==='habit'&&!x.project&&!dirs().length&&!projects().length){modal('先设置打卡归属',notes('项目打卡需要对应的项目，生活打卡需要对应的方向。')+row(primary('new:area','生活方向'),primary('new:project','项目')));return}
  formState={x,source};
- modal(kind==='action'&&x.project?(existing?'编辑项目推进':'记项目推进'):(existing?'编辑':'新建')+(x.media?'观影记录':kinds[kind]),`<form id="editor">${existing?linksFor(x,['task','event','action','log','note'].includes(kind)):''}${x.forTask&&!existing?small('保存后会同步完成对应待办。'):''}${timeOffer(x)}${fields(x)}<div class="formEnd">${existing?b('remove:'+x.id,kind==='action'?'撤销打卡':'删除','danger'):''}<span></span>${b('close','取消','plain')}<button class="primary">保存</button></div></form>`,'editing');
+ modal(kind==='action'&&x.project?(existing?'编辑项目推进':'记项目推进'):(existing?'编辑':'新建')+(x.media?'观影记录':kinds[kind]),`<form id="editor">${existing&&x.kind==='note'?noteDestination(x):''}${existing?linksFor(x,['task','event','action','log','note'].includes(kind)):''}${x.forTask&&!existing?small(get(x.forTask)?.done?'为已完成的待办补记用时。':'保存后会同时完成这项待办。'):''}${source?small('原始灵感 · '+get(source).date+(kind==='task'?'。保存后会出现在所选日期的待办清单。':'。保存后会出现在「我的项目」。')):''}${timeOffer(x)}${fields(x)}<div class="formEnd">${existing?b('remove:'+x.id,kind==='action'?'撤销打卡':'删除','danger'):''}<span></span>${b('close','取消','plain')}<button class="primary">保存</button></div></form>`,'editing');
  updateFields();
 }
 function updateFields(){
@@ -1195,6 +1407,8 @@ function updateFields(){
   el('minutes').readOnly=!!el('from').value&&!!el('to').value;
   if(el('minutes').readOnly)el('minutes').value=duration({from:el('from').value,to:el('to').value});
   hide('project',!!h);el('project').required=!h;
+  const dest=h?get(h.project)||get(h.area):p;
+  $('#editor .actionTo').textContent=dest?(dest.kind==='project'?'计入项目 · ':'计入方向 · ')+dest.title:'';
   const linked=el('completeTask');
   if(linked){
    const other=x.project!==(h?h.project:p?.id);
@@ -1232,6 +1446,7 @@ function normalize(x){
  if(x.kind==='action'){
   let h=get(x.habit);
   const origin=get(x.forTask)||get(x.planned);
+  if(x.planned&&get(x.planned)?.project!==(h?h.project:x.project))throw Error('请使用原日程的项目');
   if(origin&&origin.project!==(h?h.project:x.project))throw Error('请使用与原任务或日程一致的项目');
   if(h&&!h.project&&!h.area&&!get(x.id))throw Error('请先编辑规则，指定打卡所属方向或项目');
   x.project=h?h.project:x.project;x.area=h?h.area:'';
@@ -1273,9 +1488,13 @@ async function submitForm(f){
   let n=get(source);item.source=source;item.origin=n.date;
   edits.push({...n,state:'converted',dest:item.id,previous:n.state});
  }
+ const before=item.kind==='action'?{project:worked(work().filter(t=>t.project===item.project))}:get(item.id);
+ if(item.kind==='task'&&item.date===day&&page==='daily'&&!get(item.id))homeExpanded=true;
+ if(page==='daily'&&['action','task'].includes(item.kind)&&item.project&&item.date===day)shownProject=item.project;
+ if(page==='daily'&&item.kind==='note'&&item.date===day)openPapers.add('notes');
  await save(edits,source?'已转为'+kinds[item.kind]:'已保存');
  if(visit&&(item.kind==='action'&&item.project&&visit.project===item.project||item.media&&item.media===visit.media))clearVisit();
- savedPlaces(item,paired,source)
+ savedPlaces(item,paired,source,before)
 }
 function erase(x){
  let edits=[{id:x.id,deleted:true}];
@@ -1302,11 +1521,8 @@ function erase(x){
 const passes=x=>x.valid!=='仅记录'&&+x.amount>=+(x.minimum||0);
 const hot=(x,d=day)=>hits(x.id).filter(y=>y.date===d&&passes(y));
 const taskRow=tasksLinked;
-const quickTask=()=>`<form id="quick" class="quick">${ic('plus')}<input name="title" maxlength="300" placeholder="添加一项待办" aria-label="快速添加待办" required><button aria-label="添加待办">添加</button></form>`;
-function taskCard(){
- let a=on(tasks()),done=a.filter(x=>x.done).length;
- return card('待办清单',sortableTasks(a)+quickTask(),small(`${done} / ${a.length}`)+to('task','全部')+plus('new:task','添加详细任务'),'check')
-}
+const quickTask=()=>`<form id="quick" class="quick">${ic('plus')}<input name="title" maxlength="300" placeholder="添加一项待办" aria-label="快速添加待办" required><label class="urgentCheck"><input type="checkbox" name="must">必做</label>${page==='daily'?b('taskDetails','关联项目','textBtn'):''}<button aria-label="添加待办">添加</button></form>`;
+function taskCard(){return dailyTasks(true)}
 const timed=x=>x.from?`${x.from} – ${x.to}${x.to<x.from?' 次日':''}`:'全天';
 function eventsOn(d){
  let es=on(all('event'),d).concat(on(hits(),d).filter(actual).map(x=>({...x,title:actionName(x),type:'实际'})));
@@ -1316,7 +1532,7 @@ function eventsOn(d){
  }
  return es.sort((a,b)=>(a.from||'').localeCompare(b.from||''))
 }
-function schedule(){
+function schedule(plain=false){
  let a=eventsOn(day);
  let line=(actualCol)=>{
   let rows=a.filter(x=>actual(x)===actualCol);
@@ -1324,7 +1540,7 @@ function schedule(){
   (rows.map(x=>planCard(x,actualCol,rows))
 .join('')||`<div class="slot muted">${actualCol?'还没有实际记录':'还没有日程'}</div>`)+b('new:event:'+(actualCol?'实际':'计划'),ic('plus',16)+(actualCol?'记录时间':'添加安排'),'textBtn')+'</div>'
  };
- return card('日程时间轴',grid(line(false)+line(true),'pair timeline'),to('calendar','月历')+plus('new:event','添加日程'),'clock')
+ const body=grid(line(false)+line(true),'pair timeline');return plain?body:card('日程时间轴',body,to('calendar','月历')+plus('new:event','添加日程'),'clock')
 }
 function writable(kind,id,date,labels){
  let x=drafts[id]?.value||get(id)||{};
@@ -1335,7 +1551,7 @@ const habitRow=(x,d=day)=>{
  if(x.enabled==='停用')return row(block('habit:'+x.id,x.title,join(nameOf(x),'已停用')),b('edit:'+x.id,'设置','soft'));
  return row(b('record:'+x.id,ic(count?'tick':'plus',17),'circle habit '+(count?'done':''),'记录 '+x.title)+block('habit:'+x.id,x.title,join(nameOf(x),x.cycle+x.target+' 次',x.enabled==='停用'?'已停用':''))+(count?b('history:'+x.id,count+' 次','tag'):b('record:'+x.id,'打卡','soft')))
 };
-const projectCard=projectOverview;
+const projectCard=continued;
 const daily=diary;
 const histKey=x=>x.kind==='action'?(x.project?'项目打卡':'生活打卡'):x.kind==='event'?'实际日程':'完成任务';
 const historyList=trailOf;
@@ -1365,20 +1581,48 @@ function calendar(){
  return `<div class="cell ${other?'outside':''} ${day===d?'selected':''}">${b('open:'+d,`<b class="${today===d?'today':''}">${+d.slice(8)}</b>`,'datebtn',d+' 每日页')}${hasEntry(d)?b('readDay:'+d,ic('pen',13),'inkMark',d+' 日记'):''}${a.slice(0,3).map(x=>b(routeFor(x),e((x.from?x.from+' ':'')+x.title),'calitem '+(x.type==='DDL'?'red':x.kind==='task'?'gold':actual(x)?'blue':''),join(x.type,x.title))).join('')}${a.length>3?b('open:'+d,'+'+(a.length-3),'more'):''}</div>`
  }).join('')}</div></section>`+card('本月事项',days.filter(d=>month(d)===month(day)).flatMap(d=>eventsOn(d).map(x=>row(block(routeFor(x),x.title,join(timed(x),x.type)),onDate(d))+linksFor(x))).join('')||empty('还没有安排','new:event','添加日程'))
 }
-function sticky(x,arrange=true){
- let parked=['park','archive'].includes(x.state);
- return `<article class="sticky" style="background:${color(x)}"><span class="tape"></span>${row(onDate(x.date)+small(join(x.category,x.state==='converted'?'已转化':parked?'停车场':'')),edit(x.id))}${notes(x.title)}${x.detail?small(x.detail):''}${!arrange&&x.dest?paths([ref(get(x.dest),'查看去向')]):''}
- ${arrange?`<div class="tools wrapbtn">${x.state!=='converted'?b('convert:'+x.id+':project','转项目')+b('convert:'+x.id+':task','转任务')+(parked?b('park:'+x.id+':'+(x.state==='archive'?'park':'archive'),x.state==='archive'?'取出':'归档'):b('collect:'+x.id,'移入停车场')):get(x.dest)?b(routeFor(get(x.dest)),'查看去向'):''}${b('remove:'+x.id,'删除','danger')}</div>`:''}</article>`
+
+function noteDestination(x){
+ const dest=get(x.dest);
+ if(dest){
+  return b(routeFor(dest),ic('chain',14)+e(dest.kind==='project'?'项目 · '+excerpt(dest.title,18):'待办 · '+dest.date+(dest.skipped?' · 已放下':dest.done?' · 已完成':'')),'path')
+ }
+ if(x.state==='park'||x.state==='archive')return shortcut('parked:'+x.id,x.state==='park'?'已停放 · 去停车场':'已归档 · 去查看','bulb');
+ return x.state==='inbox'?shortcut('nav:note','待整理','note'):''
 }
+function sticky(x,arrange=true){
+ const archived=x.state==='archive',parked=x.state==='park'||archived,converted=x.state==='converted';
+ const direct=arrange&&!converted;
+ const actions=direct?`<div class="tools wrapbtn">${b('convert:'+x.id+':task','转为待办')}${b('convert:'+x.id+':project','转为项目')}${parked?b('park:'+x.id+':'+(archived?'park':'archive'),archived?'放回停车场':'收起归档'):b('collect:'+x.id,'暂时不做 · 停放')}${b('remove:'+x.id,'删除','danger')}</div>`:'';
+ return `<article class="sticky" style="background:${color(x)}"><span class="tape"></span>${row(onDate(x.date)+small(x.category||''),edit(x.id))}${notes(x.title)}${x.detail?small(x.detail):''}${!arrange||converted||page!=='park'&&parked?paths([noteDestination(x)]):''}${actions}</article>`
+}
+function reschedule(t){
+ modal('换一天做',notes(t.title)+`<form id="dateAgain" data-task="${e(t.id)}"><label>新日期<input type="date" name="date" min="${today}" value="${add(today,1)}" required></label><div class="formEnd">${b('resume','返回','plain')}<span></span><button class="primary">确定改期</button></div></form>`)
+}
+async function bringTo(t,d){
+ if(!t||t.kind!=='task'||t.done||!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)||iso(dt(d))!==d||d<today||t.date>=today&&!t.skipped)throw Error('请重新选择待办或日期');
+ if(d===today){day=today;homeExpanded=true}
+ await save([{...t,skipped:false,previousDate:t.date,date:d}],d===today?'已移到今天':'已改到 '+d);
+ if(t.skipped&&d===today)navTo('daily');
+ else if(d!==today)savedPlaces(get(t.id))
+}
+function taskChoices(t){
+ return `<div class="oldItem">${block('edit:'+t.id,t.title,join(t.date,title(t.project)))}<div>${b('bring:'+t.id,'移到今天','soft')}${b('defer:'+t.id,'改期','textBtn')}${b('setAside:'+t.id,'不再做','textBtn')}</div></div>`
+}
+function moreFields(key,html,expanded=false){
+ return `<details class="optionsFold" ${expanded?'open':''}><summary>${e(key)}</summary><div>${html}</div></details>`
+}
+
+
 const findBar=(hint,extra='')=>`<form id="search" class="search">${ic('search')}<input name="q" value="${e(query)}" placeholder="${e(hint)}" aria-label="${e(hint)}">${extra}<button>查找</button>${query||sub?icon('clear','close','清除筛选'):''}</form>`;
 function notePage(){
  let park=page==='park',a=all('note').filter(x=>park?['park','archive'].includes(x.state):true);
  let cats=uniq(a.map(x=>x.category));
- const tabs=park?[['','已停放'],['archive','已归档']]:[['inbox','待整理'],['','所有便签'],['converted','已转化']];
+ const tabs=park?[['','已停放'],['archive','已归档']]:[['inbox','待整理'],['','全部历史'],['converted','已转化']];
  const category=park?`<select name="sub" aria-label="分类">${options([['','全部分类'],...cats],sub)}</select>`:'';
  const shown=a.filter(x=>(!filter&&!park||x.state===(filter||'park'))&&(!sub||x.category===sub)&&matches(x)).sort(byDate);
  const msg=query||sub?'没有找到匹配的便签':filter==='inbox'?'暂无待整理的便签':'这里还没有便签';
- return strip(tabs)+findBar('搜索想法、日期或来源',category)+(shown.length?grid(shown.map(x=>sticky(x)).join(''),'stickers'):card('灵感',empty(msg)))
+ return strip(tabs)+small(park?(filter==='archive'?'这里只存放收起来的想法，随时能放回停车场。':'留到以后再想，不用再整理。不想经常看见的可以收起归档。'):filter==='inbox'?'只放还没决定的想法。转为待办后会出现在所选日期的清单里。':filter==='converted'?'点便签下的项目或待办，可以直接打开。':'按原始日期回看所有便签，包括已停放、已归档和已转化的。')+findBar('搜索想法、日期或来源',category)+(shown.length?grid(shown.map(x=>sticky(x)).join(''),'stickers'):card('灵感',empty(msg)))
 }
 const matches=x=>[x.title,x.detail,x.date,x.category,title(x.project),title(x.board)].join(' ').toLowerCase().includes(query.toLowerCase());
 
@@ -1404,7 +1648,7 @@ function habitPage(){
 }
 const goals=()=>all('goal').filter(x=>x.date===month(day));
 function review(k){
- let weekly=k==='week',r=range(day,k),a=between(work(),r),t=dated('task',r),ev=dated('event',r).concat(a.filter(x=>x.kind==='action'&&actual(x)).map(x=>({...x,title:actionName(x),type:'实际'}))),h=a.filter(x=>x.kind==='action'&&passes(x)),p=a.filter(x=>x.project),l=a.filter(x=>!x.project),id=k+'_'+r[0],ns=all('note').filter(x=>x.state==='inbox'&&x.date<=r[1]).sort(byDate),g=goals();
+ let weekly=k==='week',r=range(day,k),a=between(work(),r),t=dated('task',r).filter(x=>!x.skipped),ev=dated('event',r).concat(a.filter(x=>x.kind==='action'&&actual(x)).map(x=>({...x,title:actionName(x),type:'实际'}))),h=a.filter(x=>x.kind==='action'&&passes(x)),p=a.filter(x=>x.project),l=a.filter(x=>!x.project),id=k+'_'+r[0],ns=all('note').filter(x=>x.state==='inbox'&&x.date<=r[1]).sort(byDate),g=goals();
  let summary=card(weekly?'本周回顾':'本月回顾',meter([['排定任务已完成',t.filter(x=>x.done).length+' / '+t.length],['项目打卡',h.filter(x=>x.project).length+' 次'],['生活打卡',h.filter(x=>!x.project).length+' 次'],['实际用时',time(worked(ev.filter(actual)))]])+small(join(r.join(' 至 '),'计划 '+time(worked(ev.filter(x=>!actual(x)))),'每日记录 '+journalDates().filter(d=>d>=r[0]&&d<=r[1]).length+' 篇')),weekly?b('readWeek:'+day,'本周日记','textBtn'):b('readMonth:'+month(day),'本月日记','textBtn'),'book');
  let pc=card('项目推进',projects().filter(x=>p.some(y=>y.project===x.id)||(x.date<=r[1]&&(!x.end||x.end>=r[0]))).map(x=>{
   let w=p.filter(y=>y.project===x.id),done=tasks(x.id).filter(t=>t.done&&t.completed<=r[1]).length;return row(block('project:'+x.id,x.title,join('期内完成 '+w.filter(y=>y.kind==='task').length+' 项','打卡 '+w.filter(y=>y.kind==='action'&&passes(y)).length+' 次',time(worked(w)))),small('截至期末完成 '+done+' 项'))
@@ -1515,20 +1759,23 @@ async function act(action){
  if(a==='backup'){await flush();if(!restoreEdits)await sync();backup();return}
  if(a==='sync'&&Object.keys(drafts).length===0){await sync();render();settings();tell('已同步');return}
  await flush();
- if(['related','readWeek','readDay','readMonth','goal','area','vision','project','habit','nav','open','following','dated','cinema','goMonth','review'].includes(a)){
+ if(['parked','related','readWeek','readDay','readMonth','goal','area','vision','project','habit','nav','open','following','dated','cinema','goMonth','review'].includes(a)){
   trail.push(currentLocation());if(trail.length>24)trail.shift()
  }
  if($('dialog').open&&['open','goMonth','review'].includes(a))close();
  switch(a){
   case 'dismissReceipt':hideReceipt();return;
  case 'resume':resumeBox();return;
- case 'bring':{
-  if(!x||x.kind!=='task'||x.done||x.date>=today)throw Error('这条待办已变动');
-  day=today;
-  await save([{...x,previousDate:x.date,date:today}],'已移到今天');
-  if(page!=='daily')navTo('daily');
-  return
+ case 'taskDetails':{
+  const title=$('#quick input')?.value||'',type=$('#quick [name=must]')?.checked?'必须完成':'其他';
+  form('task',null,{title,type,project:pickedTaskProject()});return
  }
+ case 'expandTasks':{const draft=$('#quick input')?.value,must=$('#quick [name=must]')?.checked;homeExpanded=!homeExpanded;render();if(draft&&$('#quick input'))$('#quick input').value=draft;if(must)$('#quick [name=must]').checked=true;return}
+ case 'impact':viewImpact(x);return;
+ case 'parked':navTo('park');filter=x?.state==='archive'?'archive':'';render();return;
+ case 'defer':reschedule(x);return;
+ case 'setAside':if(x?.kind==='task'&&!x.done){await save([{...x,skipped:true}],'已放下，可在待办清单中恢复')}return;
+ case 'bring':return bringTo(x,today);
  case 'fromSite':returnEntry();return;
  case 'skipSite':clearVisit();return;
  case 'useTiming':applyTiming();return;
@@ -1576,10 +1823,10 @@ async function act(action){
  case 'period':period=id;break;
  case 'filter':filter=id;break;
  case 'clear':query=sub='';break;
- case 'quick':modal('快速添加',grid([['task','待办','check'],['event','日程安排','cal'],['event:实际','实际记录','clock'],['note','灵感便签','note'],['action','打卡记录','flower'],['money','记一笔','wallet'],['project','新建项目','folder'],['log','其他记录','book']].map(([k,t,i])=>b('new:'+k,ic(i)+t,'plain choice')).join(''),'pair'));return;
+ case 'quick':modal('快速添加',grid([['task','待办','check'],['event','日程安排','cal'],['event:实际','实际记录','clock'],['note','灵感便签','note'],['action','打卡记录','flower'],['money','记一笔','wallet'],['project','新建项目','folder'],['log','生活记录','book']].map(([k,t,i])=>b('new:'+k,ic(i)+t,'plain choice')).join(''),'pair'));return;
  case 'new':choose(id,s);return;
  case 'edit':if(x)form(x.kind,x);return;
- case 'toggle':await save([{...x,completedVia:'',done:!x.done,completed:x.done?'':(['task','daily'].includes(page)&&x.date!==day?today:x.date)}],x.done?'已撤销完成':'已完成');return;
+ case 'toggle':await save([{...x,completedVia:'',done:!x.done,completed:x.done?'':(['task','daily'].includes(page)&&x.date!==day?today:x.date)}],x.done?'已撤销完成':'已完成');if(!x.done&&x.project)savedPlaces(get(id));return;
  case 'postpone':await save([{...x,date:add(x.date,1)}],'已移至 '+add(x.date,1));return;
  case 'state':await save([{...x,status:s}]);return;
  case 'record':form('action',null,{habit:id,project:x.project||'',title:'',amount:Math.max(1,+x.minimum||1)});return;
@@ -1589,9 +1836,9 @@ async function act(action){
  case 'stageTask':form('task',null,{project:id,stage:uniq([...(x.stages||'').split('\n'),...tasks(id).map(x=>x.stage)])[+s],type:'项目推进'});return;
  case 'copy':form('event',null,{title:x.title,from:x.from,to:x.to,date:x.date,type:'实际',area:x.area||'',project:x.project||'',planned:x.id,detail:x.detail||''});return;
  case 'sort':{let d=dirs(),i=d.findIndex(x=>x.id===id),j=i+ +s;if(!d[j])return;[d[i],d[j]]=[d[j],d[i]];await save(d.map((x,i)=>({...x,rank:i+1})));return}
- case 'collect':form('note',{...x,state:'park'});return;
- case 'park':await save([{...x,state:s}]);return;
- case 'convert':form(s,null,{title:x.title.slice(0,300),detail:join(x.title.slice(300),x.detail),date:today},id);return;
+ case 'collect':if(x?.state==='inbox'){const note={...x,state:'park'};await save([note]);savedPlaces(note,null,null,x)}return;
+ case 'park':await save([{...x,state:s}],s==='archive'?'已收起，可在「已归档」找到':s==='inbox'?'已回到待整理':'已放回停车场');return;
+ case 'convert':form(s,null,{...(s==='task'?{type:'其他'}:{}),title:x.title.slice(0,300),detail:join(x.title.slice(300),x.detail),date:today},id);return;
  case 'remove':modal('确认删除'+kinds[x.kind]+'？',notes(x.title||x.ruleName||(x.kind==='log'&&x.detail)||x.date)+notes('关联记录将保留并解除关联，相关统计会重新计算。')+row(b('close','取消','plain'),b('delete:'+id,'确认删除','danger')));return;
  case 'delete':await save(erase(x),'已删除');return;
  }
@@ -1651,19 +1898,31 @@ document.addEventListener('input',ev=>{
  if(el.dataset.write)autosave(el);
  if(el.name==='stages')updateFields();
  if(el.dataset.kind==='journal'){
+  const peek=$('details[data-paper=diary] summary small');
+  if(peek)peek.textContent=excerpt(el.value,32)||(photoOn(day)?'有照片':'写日记');
   const dot=$('.weekstrip .sel i');
   if(dot&&el.value.trim())dot.classList.add('dot')
  }
 });
+document.addEventListener('toggle',ev=>{
+ const el=ev.target,key=el.dataset?.paper;
+ if(key&&el.isConnected){if(el.open)openPapers.add(key);else openPapers.delete(key)}
+},true);
 document.addEventListener('change',ev=>{
  let el=ev.target;
  if(el.closest('#editor'))updateFields();
+ if(el.id==='pickWork'){
+  shownProject=el.value;
+  const cur=$('.continue');if(cur)cur.outerHTML=continued();
+  return
+ }
  if(el.id==='choosePic'&&el.files[0])guarded(()=>preparePhoto(el.files[0],el.dataset.date));
  if(el.id==='monthRead'&&el.validity.valid&&el.value)guarded(()=>act('readMonth:'+el.value));
  if(el.id==='yearRead'&&el.value)guarded(()=>act('readYear:'+el.value));
  if(el.name==='completeTask')fillLinkedTask(el);
  if(el.id==='import'&&el.files[0])guarded(()=>restoreFile(el.files[0]))
 });
+document.addEventListener('invalid',ev=>{const group=ev.target.closest('details');if(group)group.open=true},true);
 document.addEventListener('submit',ev=>{
  ev.preventDefault();let f=ev.target;
  guarded(async()=>{
@@ -1674,7 +1933,8 @@ document.addEventListener('submit',ev=>{
   if(f.id==='bindGoals'){const fd=new FormData(f);return save(bindGoals(f.dataset.p,fd.getAll('chosen')),'月目标已关联')}
   let data=Object.fromEntries(new FormData(f));
   if(f.id==='password'){await api('/auth/v1/user',{password:data.pwd},await access(),'PUT');close();tell('登录密码已保存');return}
-  if(f.id==='quick'&&data.title.trim()){if(page==='task')filter=query=sub='';return save([{id:uuid(),kind:'task',title:data.title.trim(),created:Date.now(),date:day,type:'其他',done:false}],'已添加到 '+day)}
+  if(f.id==='dateAgain')return bringTo(get(f.dataset.task),data.date);
+  if(f.id==='quick'&&data.title.trim()){if(page==='daily')homeExpanded=true;if(page==='task')filter=query=sub='';return save([{id:uuid(),kind:'task',title:data.title.trim(),created:Date.now(),date:day,type:data.must?'必须完成':'其他',done:false}],'已添加到 '+day)}
   if(f.id==='search'){query=data.q.trim();sub=data.sub||'';render()}
  })
 });
@@ -1689,10 +1949,7 @@ async function poll(){
  }catch(err){status('未同步 · 点击重试')}
 }
 setInterval(poll,30000);
-setInterval(()=>{
- if(!ready||document.hidden||page!=='daily'||day!==today||dragging||$('dialog').open)return;
- const bar=$('#focusStrip');if(bar&&!bar.contains(document.activeElement))bar.outerHTML=focusStrip()
-},60000);
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush().catch(()=>{});else poll()});
 window.addEventListener('online',poll);
 window.addEventListener('focus',()=>{if(visit)renderVisit();if(Date.now()-lastSync>4000)poll()});
