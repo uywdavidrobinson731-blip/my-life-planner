@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'), js=html.split('<script>')[1].split('</script>')[0];
 assert.ok(html.includes(crypto.createHash('sha256').update(js).digest('base64')));
 const local=new Map(),dom={}, el=q=>dom[q]??={append(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},classList:{items:new Set(),add(k){this.items.add(k)},remove(k){this.items.delete(k)},contains(k){return this.items.has(k)},toggle(){}},matches(){return false}};
-const ctx={FormData:class extends Map {constructor(f){super(Object.entries(f?.fields||{}))}getAll(){return []}},URL,assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
+const ctx={TextEncoder,FormData:class extends Map {constructor(f){super(Object.entries(f?.fields||{}))}getAll(k){return this.get(k)||[]}},URL,assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
 const init=js.split("let clicked=false;")[0];
 vm.runInNewContext(init+ `
 (async()=>{
@@ -46,7 +46,9 @@ for(let k of ['area','project','habit']){page=focus=k;render();ok($('#shell').in
 focus='';page='daily';ok(worked(work()),70);ok(area(get('action')),'area');
 await act('toggle:task');ok(progress(get('project')),100);ok(work().length,3);ok(eventsOn('2027-01-02').length,1);
 await act('toggle:task');ok(progress(get('project')),0);await act('postpone:task');ok(get('task').date,'2027-01-01');
-await act('state:project:已暂停');ok(get('project').status,'已暂停');await act('state:project:进行中');ok(get('project').status,'进行中');
+$('#editor').elements={namedItem(){return null}};await act('state:project:已暂停');ok(formState.x.applyState,true);ok(get('project').status,'进行中');
+await submitForm({fields:{detail:'time out'}});ok(get('project').status,'已暂停');await act('state:project:进行中');ok(get('project').status,'进行中');
+ok(projectChanges(get('project')).length,2);await save(all('change').map(x=>({id:x.id,deleted:true})));
 ok(hot(get('habit')).length,1);ok(passes({amount:1,minimum:2}),false);
 // Both navigation entries open the inbox. Filtering never rewrites a note.
 ok(shortcutBar().includes('data-act="nav:note"'),true);
@@ -340,6 +342,90 @@ await act('dated:task:'+jan1);ok(listPage().includes('edit:fromNote'),true);ok(l
 await save(erase(get('fromNote')));ok(get('rawN').state,'inbox');
 ok(fields({kind:'log'}).includes('分类和生活方向（选填）'),true);
 ok(fields({kind:'action',project:'pR'}).includes('打卡规则、数量和备注'),true);
+await act('nav:daily');renderAll();
+
+
+// Life review and project history use the original records; shared summaries stay live.
+day=today='2026-12-31';
+const fieldsForm=fields=>({fields,elements:{namedItem:()=>({required:false})}});
+ok(isDay('2024-02-29'),true);ok(isDay('2025-02-29'),false);
+ok(recallRange('recent')[0],'2026-09-30');ok(recallRange('half')[1],'2026-06-30');
+await save([{id:'memP',title:'Course',kind:'project',date:'2025-12-10',status:'进行中',area:'',next:'Read another chapter'},
+ {id:'mem1',title:'Reread',kind:'note',state:'archive',date:'2026-06-12'},
+ {id:'mem2',title:'Reread two',kind:'note',state:'converted',dest:'memP',date:'2026-06-15'},
+ {id:'d_2025-12-13',kind:'journal',date:'2025-12-13',text:'snow outside'},
+ {id:'d_2026-10-13',kind:'journal',date:'2026-10-13',text:'<memx> a walk on the hill'},
+ {id:'mem3',kind:'log',date:'2026-11-14',title:'Weekend',detail:'One hill'},
+ {id:'mem4',kind:'log',date:'2026-01-12',title:'Cinema',media:'电影',number:1},
+ {id:'mem5',kind:'log',date:'2026-09-30',title:'Episode',media:'剧集',number:1}]);
+await act('nav:memories');ok(memories().includes('以前的想法'),true);
+await act('readMonth:2025-12');ok(memories().includes('snow outside'),true);
+await act('reading:all');await act('recall:ideas');ok(recallSpan,'half');
+ok(recallData().filter(x=>x.heading?.includes('Reread')).length,2);
+ok(memories().includes('project:memP'),true);ok(memories().includes('parked:mem1'),true);
+await act('recall:joy');ok(recallData().length,0);
+await act('happy:d_2026-10-13');await act('happy:mem3');ok(recallData().length,2);
+ok(memories().includes('<memx>'),false);
+submitRecall(fieldsForm({q:'hill',duration:'recent'}));ok(recallData().length,2);ok(memories().includes('<mark>hill</mark>'),true);
+submitRecall(fieldsForm({q:'',duration:'custom',start:'2026-11-01',end:'2026-11-30'}));ok(recallData().length,1);
+await act('open:2026-11-14');await act('backpage');ok(recallMode,'joy');ok(recallData().length,1);
+await act('happy:mem3');ok(recallData().length,0);
+await act('recall:shelf');ok(recallSpan,'year');ok(recallData().some(v=>v.group==='电影'),true);
+ok(recallData().some(v=>v.group==='剧集'),true);
+await act('readBook');ok(formState.x.book,true);
+await submitForm(fieldsForm({title:'Book One',date:'2026-10-01'}));ok(recallData().some(v=>v.group==='阅读'),true);
+const bookItem=all('log').find(x=>x.book);ok(title(bookItem.board),'阅读');
+await save([{...bookItem,id:'reread',date:'2026-10-02'}]);
+ok(mediaShelf(recallData('shelf','year','book one'),12).includes('2 条'),true);
+const earlierWork=worked(work());
+await act('state:memP:已暂停');close();ok(get('memP').status,'进行中');ok(projectChanges(get('memP')).length,0);
+await act('state:memP:已暂停');await submitForm(fieldsForm({detail:'another deadline',next:'first section'}));ok(get('memP').next,'first section');
+ok(whyStopped(get('memP')).includes('another deadline'),true);ok(get('memP').status,'已暂停');
+await act('state:memP:进行中');ok(projectChanges(get('memP')).length,2);ok(whyStopped(get('memP')),'');
+await act('retro:memP');await submitForm(fieldsForm({date:'2025-08-22',status:'已暂停',detail:'old pause'}));
+ok(get('memP').status,'进行中');ok(recallData('changes','past','old pause').length,1);
+await act('recall:changes');ok(memories().includes('another deadline'),true);
+const pause=projectChanges(get('memP')).find(z=>z.detail==='another deadline');
+await act('edit:'+pause.id);await submitForm(fieldsForm({detail:'new reason'}));ok(get('memP').status,'进行中');
+ok(recallData('changes','year','another deadline').length,0);
+ok(recallData('changes','year','new reason').length,1);ok(worked(work()),earlierWork);
+ok(parseBackup({format:'my-life-planner/1',records:all()}).some(x=>x.kind==='change'),true);
+day=today;ok(continued().includes('其他进行中的项目'),true);
+const catalog={extras:{a:{id:'a',cn:'Film A',kind:'movie'},b:{id:'b',cn:'Film B',kind:'movie'},c:{id:'c',cn:'Cinema',kind:'movie'}},records:{
+ a:{status:'已看完',viewed:'2026-03-04',updated:10000,notes:'never copy'},
+ b:{status:'已看完',updated:20000},
+ c:{status:'想重温',viewed:'2026-01-12'},
+ 3:{status:'在看',watched:18,updated:10001,viewed:'2026-04-04'}}};
+watchItems=watchRows(catalog,[{id:3,cn:'Series'}]);
+ok(watchItems.length,4);ok(linkedFilms().length,0);watchOn=true;
+ok(JSON.stringify(watchItems).includes('never copy'),false);
+ok(linkedFilms().length,1);ok(linkedFilms()[0].date,'2026-03-04');
+ok(watchItems.find(x=>x.id==='3').date,'');ok(watchResults().includes('累计 18 集'),true);
+ok(recallData('shelf','year','Film A').length,1);
+ok(recallData('shelf','year','Film B').length,0);
+watchPick(linkedFilms()[0].index,watchRevision);
+ok(formState.x.watchId,'a');ok(formState.x.date,'2026-03-04');ok(formState.x.minutes,undefined);
+await submitForm({});ok(linkedFilms().length,0);ok(recallData('shelf','year','Film A').length,1);
+watchReset();ok(watchItems.length,0);ok(recallData('shelf','year','Film A').length,1);
+const testTable=[{A:'活动名称',B:'开始时间',C:'总时长'},
+ {A:'Notes',B:'2026/9/1 09:30',C:'1小时10分'},
+ {A:'Notes',B:'2026/9/1 09:30',C:'1小时10分'},
+ {A:'Reading 1',B:'2026-01-20',C:'00:20:00'},
+ {A:'Reading 2',B:'2026-02-29',C:'00:20:00'},
+ {A:'review',B:'2027-01-20',C:'00:20:00'},
+ {A:'课后题',B:'46040',C:'0.125'}];
+const sample=timerValues(testTable,get('memP'));ok(sample.repeated,1);ok(sample.skipped,2);
+ok(sample.items.map(x=>x.minutes).join(','),'70,20,180');
+ok(timerValues(testTable,get('memP')).items.length,3);
+timerBatch={project:'memP',items:sample.items};
+await commitTimer({dataset:{p:'memP'},fields:{entry:['0','2']}});
+ok(worked(work())-earlierWork,250);ok(timerValues(testTable,get('memP')).items.length,1);
+ok(recallData('all','year','Notes').some(x=>x.row.project==='memP'),true);
+const archive=JSON.parse(JSON.stringify({format:'my-life-planner/1',records:all()}));
+ok(parseBackup(archive).length,all().length);
+rows=new Map();versions=new Map();rev=0;await sync();
+ok(get('d_2026-10-13').happy,true);ok(get(pause.id).detail,'new reason');
+ok(worked(work())-earlierWork,250);ok(timerValues(testTable,get('memP')).items.length,1);
 await act('nav:daily');renderAll();
 
 console.log(count+' assertions passed');
