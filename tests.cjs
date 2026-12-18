@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const html=fs.readFileSync('index.html','utf8'), js=html.split('<script>')[1].split('</script>')[0];
 assert.ok(html.includes(crypto.createHash('sha256').update(js).digest('base64')));
-const local=new Map(),dom={}, el=q=>dom[q]??={append(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},classList:{remove(){},toggle(){}},matches(){return false}};
+const local=new Map(),dom={}, el=q=>dom[q]??={append(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},classList:{items:new Set(),add(k){this.items.add(k)},remove(k){this.items.delete(k)},contains(k){return this.items.has(k)},toggle(){}},matches(){return false}};
 const ctx={FormData:class extends Map {constructor(f){super(Object.entries(f?.fields||{}))}getAll(){return []}},URL,assert,console,crypto,setTimeout(){},clearTimeout(){},document:{querySelector:el,body:el('body'),addEventListener(){},activeElement:el('active')},window:{scrollTo(){}},sessionStorage:{setItem(k,v){local.set(k,v)},getItem(k){return local.get(k)}}};
 const init=js.split("let clicked=false;")[0];
 vm.runInNewContext(init+ `
@@ -185,6 +185,92 @@ ok(taskCard().includes('data-grip='),false);
 await save(erase(get('action')));ok(worked(work()),45);ok(hot(get('habit')).length,0);
 await save(erase(get('project')));ok(get('task').project,'');ok(get('event').area,'area');
 autosave({dataset:{write:'d_'+day,kind:'journal',date:day},name:'text',value:'draft'});await flush();ok(get('d_'+day).text,'draft');
+
+// Past entries can be searched without creating summaries or changing the originals.
+await act('nav:daily');
+const dec30='2026-12-30',jan1='2027-01-01',oct31='2026-10-31';
+const diaryItems=[{id:'d_'+dec30,date:dec30,text:'· evening [tea] <b>evening</b>'},{id:'d_'+oct31,date:oct31,text:'Evening'},{id:'d_'+jan1,date:jan1,text:'January'}].map(j=>({...j,kind:'journal'}));
+await save(diaryItems);
+ok(memoryMatches(journalDates(),'',' evening ').join(','),dec30+','+oct31);
+ok(memoryMatches(journalDates(),'2026-10','evening').join(','),oct31);
+ok(matchText('[<b>','['),'<mark>[</mark>&lt;b&gt;');
+ok(matchText('. .','.'),'<mark>.</mark> <mark>.</mark>');
+await act('nav:memories');ok(period,'all');
+query='eVening';render();
+ok(memories().includes('<b>evening</b>'),false);
+ok(memories().includes('<mark>Evening</mark>'),true);
+ok(memories().includes('找到 2 篇日记'),true);
+ok(memories().includes('data-act="reading:all" class="chosen"'),true);
+await act('readDay:'+oct31);ok(day,oct31);ok(page,'daily');
+ok(journalCard().includes('返回日记'),true);
+await act('backpage');ok(query,'eVening');ok(page,'memories');
+await act('reading:year');ok(query,'');ok((memories().match(/data-act="readMonth:/g)||[]).length,12);
+await act('readMonth:2026-10');ok(period,'month');ok(memories().includes('Evening'),true);ok(memories().includes('draft'),false);
+await act('readStep:1');ok(day,'2026-11-01');ok(memories().includes('Evening'),false);
+await act('nav:daily');ok(day,today);
+await act('readWeek:'+today);
+ok(memories().includes('January'),true);ok(memories().includes('Evening'),false);ok(memories().includes('[tea]'),true);
+await act('readStep:1');ok(memories().includes('January'),false);
+await act('backpage');ok(day,today);
+ok(calendar().includes('data-act="readDay:'+today+'"'),true);
+// Picture storage, independent edits, strict backup, reload and removal.
+const photoData='data:image/jpeg;base64,/9j/2Q==';
+const pic={id:picId(dec30),kind:'photo',date:dec30,image:photoData};
+ok(validPicture(pic.image),true);ok(validPicture('data:image/svg+xml;base64,/9j/2Q=='),false);
+ok(validPicture('data:image/jpeg;base64,/9j/'+'a'.repeat(85000)),false);
+await act('picture:'+dec30);ok($('dialog').innerHTML.includes('选择照片'),true);photoDraft=pic;
+await act('savePhoto');ok(photoOn(dec30),pic.image);ok(photoDraft,null);
+const shotBackup=JSON.parse(JSON.stringify({format:'my-life-planner/1',records:all()}));
+ok(parseBackup(shotBackup).find(x=>x.id===pic.id).image,photoData);
+for(const bad of [{...pic,date:jan1},{...pic,image:'https://example.invalid/'}]){
+ let rejected=false;try{parseBackup({format:'my-life-planner/1',records:[bad]})}catch{rejected=true}ok(rejected,true)
+}
+await save(erase(pic));ok(photoOn(dec30),'');ok(wordsOn(dec30),diaryItems[0].text);
+await sync(parseBackup(shotBackup),true);
+rows=new Map();versions=new Map();rev=0;await sync();
+ok(photoOn(dec30),photoData);ok(wordsOn(dec30),diaryItems[0].text);ok(yearSpread(journalDates()).includes('1 张照片'),true);
+await save([{kind:'photo',id:picId('2026-12-15'),date:'2026-12-15',image:photoData}]);
+ok(hasEntry('2026-12-15'),true);ok(journalDates().includes('2026-12-15'),true);
+// Resumption moves only the chosen task, skipping completed or paused work.
+const homeProject={id:'pR',kind:'project',date:oct31,status:'进行中',title:'test project',area:'area'};
+const ongoing={id:'selected',title:'read',date:dec30,kind:'task',project:'pR',done:false,type:'必须完成'};
+await save([homeProject,{...homeProject,id:'pPause',status:'已暂停'},ongoing,{...ongoing,id:'other',project:'',title:'other'},{...ongoing,id:'paused',project:'pPause'},{...ongoing,id:'past',done:true}]);
+ok(oldTasks().some(x=>x.id==='selected'),true);
+ok(oldTasks().some(x=>x.id==='paused'||x.id==='past'),false);
+await act('resume');ok($('dialog').innerHTML.includes('恢复项目'),true);
+await act('bring:selected');ok(get('selected').date,today);ok(get('selected').previousDate,dec30);
+ok(get('other').date,dec30);ok(get('pPause').status,'已暂停');ok(focusStrip().includes('必须完成 read'),true);
+ok(pendingChoices({project:'pR'}).includes('selected'),true);
+let attempt={id:'recordR',kind:'action',project:'pR',date:dec30,amount:1,created:1000};
+formState={x:attempt,source:''};
+const totalBefore=worked(work());
+await submitForm({fields:{completeTask:'selected',title:'read for a while',from:'11:05',to:'11:50'},elements:{namedItem(){return {required:false}}}});
+ok(get('selected').completedVia,attempt.id);ok(get('selected').completed,dec30);
+ok(get('recordR').forTask,'selected');ok(get('recordR').completeTask,undefined);
+ok(get('recordR').minutes,45);ok(worked(work())-totalBefore,45);ok(pendingChoices({project:'pR'}),'');
+ok(eventsOn(dec30).filter(x=>actual(x)&&x.id===attempt.id).length,1);
+ok($('#toast').innerHTML.includes('待办已完成'),true);ok($('#toast').innerHTML.includes('dated:event:'+dec30),true);
+ok($('#toast').innerHTML.includes('related:pR:'+dec30),true);
+ok($('#toast').innerHTML.includes('related:area:'+dec30),true);
+await act('related:pR:'+dec30);ok(page,'project');ok(focus,'pR');ok(day,dec30);ok($('#toast').hidden,true);
+ok(projectTrail(homeProject).last.title,'read for a while');
+await act('backpage');ok(day,today);
+let duplicate=false;try{pairTask(attempt,{completeTask:'selected'})}catch{duplicate=true}ok(duplicate,true);
+await save(erase(get('recordR')));ok(get('selected').done,false);ok(worked(work()),totalBefore);
+// Switching to another site never produces a record. Durations require acceptance.
+const startVisit=new Date(2026,11,31,23,50),endVisit=new Date(2027,0,1,0,15);
+ok(visitDuration({at:+startVisit},endVisit).minutes,25);ok(visitDuration({at:+startVisit},endVisit).date,today);
+ok(visitDuration({at:+startVisit},startVisit),null);ok(visitDuration({at:+startVisit},new Date(+startVisit+86400000)),null);
+const initialCount=rows.size;
+leavePlanner({dataset:{projectSite:'pR'}});ok($('#visit').hidden,false);ok($('#visit').innerHTML.includes('记推进'),true);
+formState={x:attempt};visit.at-=25*60000;
+ok(timeOffer(attempt).includes('带入'),true);ok(timeOffer({...attempt,project:'pPause'}),'');ok(rows.size,initialCount);
+await act('skipSite');ok(visit,null);ok($('#visit').hidden,true);
+leavePlanner({dataset:{watchSite:'电影'}});visit.at-=25*60000;
+ok(timeOffer({kind:'log',media:'电影'}).includes('带入'),true);ok(timeOffer({kind:'log',media:'剧集'}),'');ok(rows.size,initialCount);
+visit.at-=86400000;renderVisit();ok(visit,null);ok($('#visit').hidden,true);
+renderAll();
+
 console.log(count+' assertions passed');
 })()`,ctx).catch(err=>{console.error(err);process.exitCode=1})
 
